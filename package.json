@@ -17,7 +17,7 @@
         "@tailwindcss/typography": "^0.5.20",
         "chokidar": "^6.0.0",
         "culori": "^4.0.2",
-        "daisyui": "^5.8.1",
+        "daisyui": "^5.8.2",
         "laravel-vite-plugin": "^3.2.1",
         "postcss": "^8.5.33",
         "prettier": "^3.10.1",
