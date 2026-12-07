@@ -16,7 +16,7 @@
 lockfile = true
 
 [tools]
-node = "26.13.1"
+node = "26.14.0"
 postgres = "17"
 
 [tools."http:php"]
