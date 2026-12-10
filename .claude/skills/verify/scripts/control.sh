@@ -62,10 +62,16 @@ if ! git diff --quiet "$control" HEAD -- composer.lock package-lock.json; then
     echo "control: warning: dependencies differ from the base; the control runs on this branch's vendor/ and node_modules/." >&2
 fi
 
+pest_pid=""
 restore() {
+    if [[ -n "$pest_pid" ]] && kill -0 "$pest_pid" 2>/dev/null; then
+        kill "$pest_pid" 2>/dev/null
+        wait "$pest_pid" 2>/dev/null
+    fi
     git checkout --quiet --force "$branch"
 }
 trap restore EXIT
+trap 'exit 130' INT TERM
 
 echo "control: if this run is killed, get back with: git checkout --force $branch"
 git checkout --quiet --detach "$control"
@@ -73,8 +79,11 @@ git checkout --quiet "$branch" -- tests
 
 echo "control: running on $(git rev-parse --short "$control") (merge base with $base) with tests from $branch"
 set +e
-vendor/bin/pest --compact "${args[@]}"
+vendor/bin/pest --compact "${args[@]}" &
+pest_pid=$!
+wait "$pest_pid"
 status=$?
+pest_pid=""
 set -e
 
 echo

@@ -76,6 +76,11 @@ const url = target.startsWith("http") ? target : `${base}${target}`;
     await page.screenshot({ path: out, fullPage: flag("full") });
 
     console.log(`url:    ${page.url()}`);
+    if (new URL(page.url()).pathname !== new URL(url).pathname) {
+        console.log(
+            `note:   redirected from ${url}; status is the final page's`,
+        );
+    }
     console.log(`status: ${response ? response.status() : "none"}`);
     console.log(`saved:  ${out}`);
     console.log(
