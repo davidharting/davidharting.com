@@ -160,6 +160,7 @@ test('fails on prose after a type tag', function (string $docblock) {
 })->with([
     'a @param description' => '/** @param int $age In years, because the API rejects months. */',
     'a @return description' => '/** @return int Whether the user may vote. */',
+    'a one-word @return description' => '/** @return int Count */',
     'a tag that carries no type' => '/** @todo Remove this hack. */',
 ]);
 
@@ -222,11 +223,15 @@ test('fails on a comment the branch edits', function () {
         ->and($lint->getOutput())->toContain('Existing.php:3  // A comment that is reworded on the branch.');
 });
 
-test('fails on a comment the branch duplicates', function () {
+test('fails on a second copy of a comment already on main', function () {
     /** @var TestCase $this */
-    writeInRepository($this->repository, 'Copy.php', file_get_contents("{$this->repository}/Existing.php"));
+    file_put_contents("{$this->repository}/Existing.php", "// A comment that is already on main.\n", FILE_APPEND);
 
-    expect(lintComments($this->repository)->getExitCode())->toBe(1);
+    $lint = lintComments($this->repository);
+
+    expect($lint->getExitCode())->toBe(1)
+        ->and($lint->getOutput())->toContain('Existing.php:8  // A comment that is already on main.')
+        ->and($lint->getOutput())->not->toContain('Existing.php:3');
 });
 
 test('ignores an existing comment when its file is renamed', function () {
