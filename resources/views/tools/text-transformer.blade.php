@@ -34,7 +34,7 @@
                     </div>
                     <p
                         data-result-text
-                        class="min-h-8 text-2xl break-words whitespace-pre-wrap select-all"
+                        class="min-h-8 font-sans text-2xl break-words whitespace-pre-wrap select-all"
                         x-text="result.text"
                     ></p>
                     <p
