@@ -153,21 +153,9 @@ PR size: prefer reviewable PR stacks. Ideally each PR establishes one cohesive t
 
 Evidence: David reviews evidence before code. Before asking David to review a PR, run the `verify` skill with your proposed claims. A fresh-context subagent without the development context drafts its own claims, reconciles them with yours, and proves the result: its evidence goes in a PR comment, and the PR description's `### Evidence` section summarizes the claims and links to it.
 
-Subagent reviews: after opening a PR (and before asking David to review), run fresh-context subagent reviews, one per lens, for each lens relevant to the change. Address the findings (fix, or note in the thread why not), then summarize what each review found. Lenses:
+Reviews: before you mark a PR ready or tell David it's ready, the `make-pr` skill runs fresh-context subagent reviews, one per relevant lens, plus `/code-review`. They are part of the dev loop, not a merge gate. The lenses live in that skill.
 
-- Laravel best practices (any PHP/Laravel change).
-- Livewire best practices (any Livewire component or its Blade view).
-- Frontend expertise / UX (any UI, Blade, CSS, or JS change; mobile first, Katie is phone-only).
-- Test clarity (any test change): plain-English test names, clear value and behavior, setup clear and abstracted where it hurts readability.
-- General correctness (always): bugs, edge cases, races, migrations.
-- Security (any change touching auth, policies, routes, uploads, storage, user input, secrets, or infra): authorization gaps, data leaks between viewers (e.g. revealing a memory early), injection, signed URL and upload safety.
-- Abstractions (always): are the code abstractions clear, and are we missing chances to solve something with a standard algorithm, data structure, or framework feature?
-
-We control the map and its tickets, so they are not a fixed spec. Reviewers (especially correctness) often read tickets too literally. Treat "doesn't match the ticket" findings with judgement: if the code is the better call, keep it and say so; if it's unclear, ask David rather than mechanically conforming to the ticket.
-
-Before merging (only once David has told you to merge, per the rule above): have a fresh-context subagent review the tests only (plain-English test names, clear value and behavior, test setup that is clear and abstracted where it hurts readability). Then squash merge with the PR description as the commit body. Refresh the description first if it's stale.
-
-These lens reviews are in addition to `/code-review`, which should also be run. Post the review summaries as a PR comment, so they're on the PR whichever tool opened it. If you can't spawn subagents, do each lens as a separate review pass of your own and say so in the summary. Remove the `preview` label before squash merging (see PR preview environments above).
+Merging (only once David has told you to merge, per the rule above): merge right away, with no further review. Refresh the description if it's stale, remove the `preview` label (see PR preview environments above), then squash merge with the PR description as the commit body.
 
 ## Agent skills
 
