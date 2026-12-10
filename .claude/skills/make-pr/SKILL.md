@@ -46,4 +46,4 @@ Use `gh pr create` with the properly formatted title and body.
 
 ## After creating the PR
 
-Run the subagent reviews in the "Pull request reviews" section of `CLAUDE.md` before asking David to review.
+Run the subagent reviews in the "Pull request reviews" section of `CLAUDE.md` before asking David to review. If fixes from them change a claimed behavior, refresh the Evidence section.

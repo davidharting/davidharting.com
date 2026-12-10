@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 # Run this branch's tests against the base branch's application code.
 #
-# Usage: .claude/skills/verify/control.sh [--base <ref>] <test files or dirs> [pest options]
+# Usage: .claude/skills/verify/scripts/control.sh [--base <ref>] <test files or dirs> [pest options]
 #
 # Checks out the merge base with <ref> (default origin/main) detached, lays
 # this branch's tests/ over it, runs Pest on the given files, then returns to
 # the branch. A test that proves a claim goes red here and green on the branch.
 #
-# Exit status: 0 = red (assertions failed on the base), 1 = green (the tests
-# don't prove the change), 3 = errors (the tests never reached their
-# assertions), 2 = usage or setup problem.
+# Exit status says whether the control did its job: 0 = red (assertions
+# failed on the base), 1 = green (the tests don't prove the change), 3 = errors
+# (at least one test threw before its assertions), 2 = usage or setup problem.
 #
 # This swaps the working tree in place rather than using a git worktree: a
 # worktree with a symlinked vendor/ would autoload the branch's app/, because
@@ -22,7 +22,7 @@ if [[ "${1:-}" == "--base" ]]; then
     shift 2
 fi
 if [[ $# -eq 0 ]]; then
-    sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'
+    awk 'NR > 1 && /^#/ { sub(/^# ?/, ""); print; next } NR > 1 { exit }' "$0"
     exit 2
 fi
 
@@ -87,8 +87,8 @@ case $status in
         exit 0
         ;;
     *)
-        echo "control: ERRORS on the base (pest exit $status): the tests never reached their assertions."
-        echo "control: that is a valid control only when the claim is that the thing doesn't exist on the base (a missing class or route)."
+        echo "control: ERRORS on the base (pest exit $status): at least one test threw before its assertions; others may have failed properly."
+        echo "control: an error is a valid control only when the claim is that the thing is new (a class missing on the base). Read each failure."
         exit 3
         ;;
 esac

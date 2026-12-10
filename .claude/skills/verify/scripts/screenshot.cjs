@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Screenshot a page of the running app the way Katie and David see it: a phone.
 //
-// Usage: node .claude/skills/verify/screenshot.cjs <path or url> <out.png> [options]
+// Usage: node .claude/skills/verify/scripts/screenshot.cjs <path or url> <out.png> [options]
 //   --base <url>   app URL for a bare path (default http://localhost:8000)
 //   --login        log in first as the seeded admin, admin@example.com / password
 //   --dark         dark color scheme (default light)
@@ -28,7 +28,7 @@ const [target, out] = positional;
 
 if (!target || !out) {
     console.error(
-        "Usage: node .claude/skills/verify/screenshot.cjs <path or url> <out.png> [--base url] [--login] [--dark] [--desktop] [--full]",
+        "Usage: node .claude/skills/verify/scripts/screenshot.cjs <path or url> <out.png> [--base url] [--login] [--dark] [--desktop] [--full]",
     );
     process.exit(2);
 }
@@ -38,13 +38,14 @@ const url = target.startsWith("http") ? target : `${base}${target}`;
 
 (async () => {
     const browser = await chromium.launch();
+    const isDesktop = flag("desktop");
     const context = await browser.newContext({
-        viewport: flag("desktop")
+        viewport: isDesktop
             ? { width: 1280, height: 800 }
             : { width: 390, height: 844 },
         deviceScaleFactor: 2,
-        isMobile: !flag("desktop"),
-        hasTouch: !flag("desktop"),
+        isMobile: !isDesktop,
+        hasTouch: !isDesktop,
         colorScheme: flag("dark") ? "dark" : "light",
     });
     const page = await context.newPage();
