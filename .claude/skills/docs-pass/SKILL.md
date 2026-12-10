@@ -46,4 +46,4 @@ Done when every spot on your list is resolved by code or by a light comment.
 
 ## Hand back
 
-Your final message lists the code improvements (file and what changed), the light comments you added and the why each carries, and the commits. Say plainly that the code improvements preserve behavior and which tests cover them, so the author can tell whether the evidence from `verify` still holds at the new head.
+Your final message names the docs commit's sha (the author lints against it from then on), and lists the code improvements (file and what changed), the light comments you added and the why each carries, and the commits. Say plainly that the code improvements preserve behavior and which tests cover them, so the author can tell whether the evidence from `verify` still holds at the new head.

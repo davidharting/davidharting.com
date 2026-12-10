@@ -3,8 +3,8 @@
 /** The longest comment preview the report prints, in characters, ellipsis included. */
 const PREVIEW_LENGTH = 80;
 
-/** Matches the docblock tags that carry a type rather than prose, which a type-only docblock may hold. */
-const TYPE_TAG = '/^@(var|param|return|throws|use|extends|implements|mixin|method|property(-read|-write)?|template(-covariant|-contravariant)?|(phpstan|psalm)-[\\w-]+)\\b/';
+/** Matches the docblock tags that carry a type rather than prose, capturing the tag name and what follows it. */
+const TYPE_TAG = '/^@(var|param|return|throws|use|extends|implements|mixin|method|property(?:-read|-write)?|template(?:-covariant|-contravariant)?|(?:phpstan|psalm)-[\\w-]+)(?:\\s+(.*))?$/';
 
 $base = 'origin/main';
 foreach (array_slice($argv, 1) as $argument) {
@@ -27,7 +27,12 @@ foreach ($basePaths as $path) {
 }
 $commentsNow = [];
 foreach ($currentPaths as $path) {
-    foreach (comments($path, file_get_contents($path)) as $comment) {
+    $source = @file_get_contents($path);
+    if ($source === false) {
+        fwrite(STDERR, "Could not read {$path}\n");
+        exit(2);
+    }
+    foreach (comments($path, $source) as $comment) {
         $commentsNow[] = [...$comment, 'path' => $path];
     }
 }
@@ -55,14 +60,17 @@ exit(1);
  */
 function git(array $arguments): string
 {
-    $command = 'git '.implode(' ', array_map('escapeshellarg', $arguments));
-    exec($command, $output, $status);
-    if ($status !== 0) {
-        fwrite(STDERR, "{$command} failed\n");
+    $process = proc_open(['git', ...$arguments], [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes);
+    $output = stream_get_contents($pipes[1]);
+    $error = stream_get_contents($pipes[2]);
+    fclose($pipes[1]);
+    fclose($pipes[2]);
+    if (proc_close($process) !== 0) {
+        fwrite(STDERR, 'git '.implode(' ', $arguments)." failed: {$error}");
         exit(2);
     }
 
-    return implode("\n", $output);
+    return $output;
 }
 
 /**
@@ -74,46 +82,54 @@ function git(array $arguments): string
  */
 function changedFiles(string $mergeBase): array
 {
-    $before = [];
-    $after = [];
-    foreach (array_filter(explode("\n", git(['diff', '--name-status', '-M', $mergeBase]))) as $line) {
-        [$status, $path, $renamedOrCopiedTo] = array_pad(explode("\t", $line), 3, null);
-        match ($status[0]) {
-            'A' => $after[] = $path,
-            'D' => $before[] = $path,
-            'R' => [$before[] = $path, $after[] = $renamedOrCopiedTo],
-            'C' => $after[] = $renamedOrCopiedTo,
-            default => [$before[] = $path, $after[] = $path],
-        };
-    }
-    array_push($after, ...array_filter(explode("\n", git(['ls-files', '--others', '--exclude-standard']))));
-
-    $isPhp = fn (string $path): bool => str_ends_with($path, '.php');
+    $paths = fn (array $arguments): array => array_values(array_filter(explode("\0", git([...$arguments, '--', '*.php']))));
 
     return [
-        'before' => array_values(array_filter($before, $isPhp)),
-        'after' => array_values(array_filter($after, fn (string $path): bool => $isPhp($path) && is_file($path))),
+        'before' => $paths(['diff', '-z', '--name-only', '--no-renames', '--diff-filter=a', $mergeBase]),
+        'after' => [
+            ...$paths(['diff', '-z', '--name-only', '--no-renames', '--diff-filter=d', $mergeBase]),
+            ...$paths(['ls-files', '-z', '--others', '--exclude-standard']),
+        ],
     ];
 }
 
 /**
  * Finds the comments in a file, skipping type-only docblocks.
  *
- * Blade views are matched by pattern for `{{-- --}}` and `<!-- -->`, since the PHP tokenizer sees neither.
+ * Blade views also get `{{-- --}}` and `<!-- -->` matched by pattern, and their `@php` blocks tokenized, since the
+ * PHP tokenizer sees none of those.
  *
  * @return list<array{line: int, text: string}>
  */
 function comments(string $path, string $source): array
 {
-    if (str_ends_with($path, '.blade.php')) {
-        preg_match_all('/\{\{--.*?--\}\}|<!--.*?-->/s', $source, $matches, PREG_OFFSET_CAPTURE);
-
-        return array_map(fn (array $match): array => [
-            'line' => substr_count($source, "\n", 0, $match[1]) + 1,
-            'text' => $match[0],
-        ], $matches[0]);
+    $comments = phpComments($source);
+    if (! str_ends_with($path, '.blade.php')) {
+        return $comments;
     }
 
+    preg_match_all('/\{\{--.*?--\}\}|<!--.*?-->/s', $source, $matches, PREG_OFFSET_CAPTURE);
+    foreach ($matches[0] as [$text, $offset]) {
+        $comments[] = ['line' => lineAt($source, $offset), 'text' => $text];
+    }
+
+    preg_match_all('/@php\b(.*?)@endphp/s', $source, $blocks, PREG_OFFSET_CAPTURE);
+    foreach ($blocks[1] as [$body, $offset]) {
+        foreach (phpComments("<?php {$body}") as $comment) {
+            $comments[] = ['line' => lineAt($source, $offset) + $comment['line'] - 1, 'text' => $comment['text']];
+        }
+    }
+
+    return $comments;
+}
+
+/**
+ * Finds the comments the PHP tokenizer sees in a source, skipping type-only docblocks.
+ *
+ * @return list<array{line: int, text: string}>
+ */
+function phpComments(string $source): array
+{
     $comments = [];
     foreach (token_get_all($source) as $token) {
         if (is_array($token) && in_array($token[0], [T_COMMENT, T_DOC_COMMENT], true) && ! isTypeOnlyDocblock($token)) {
@@ -122,6 +138,12 @@ function comments(string $path, string $source): array
     }
 
     return $comments;
+}
+
+/** The 1-based line number of a byte offset in a source. */
+function lineAt(string $source, int $offset): int
+{
+    return substr_count($source, "\n", 0, $offset) + 1;
 }
 
 /**
@@ -137,7 +159,39 @@ function isTypeOnlyDocblock(array $token): bool
     $body = preg_replace('#^/\*\*|\*/$#', '', $token[1]);
     $lines = array_filter(array_map(fn (string $line): string => trim(ltrim(trim($line), '*')), explode("\n", $body)));
 
-    return $lines !== [] && array_all($lines, fn (string $line): bool => preg_match(TYPE_TAG, $line) === 1);
+    return $lines !== [] && array_all($lines, isTypeTagLine(...));
+}
+
+/**
+ * Whether a docblock line is a type tag with nothing after its type and variable, so no prose rides along.
+ *
+ * `@template T of X` may name its bound, and `@method` may hold a whole signature.
+ */
+function isTypeTagLine(string $line): bool
+{
+    if (preg_match(TYPE_TAG, $line, $match) !== 1) {
+        return false;
+    }
+    [$tag, $rest] = [$match[1], $match[2] ?? ''];
+    if ($tag === 'method') {
+        return true;
+    }
+
+    do {
+        $rest = preg_replace('/<[^<>]*>|\{[^{}]*\}|\([^()]*\)|\[[^\[\]]*\]/', '', $rest, -1, $collapsed);
+    } while ($collapsed > 0);
+    $words = preg_split('/\s+/', preg_replace('/\s*([|&:,])\s*/', '$1', $rest), -1, PREG_SPLIT_NO_EMPTY);
+
+    if (str_starts_with($tag, 'template')) {
+        return count($words) === 1 || (count($words) === 3 && in_array($words[1], ['of', 'as'], true));
+    }
+    $isVariable = fn (string $word): bool => preg_match('/^&?(\.\.\.)?\$\w+$/', $word) === 1;
+
+    return match (count($words)) {
+        0, 1 => true,
+        2 => $isVariable($words[1]),
+        default => false,
+    };
 }
 
 /**
