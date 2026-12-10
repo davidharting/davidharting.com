@@ -3,25 +3,50 @@
 #
 # Usage: .claude/skills/verify/control.sh [--base <ref>] <test files or dirs> [pest options]
 #
-# Checks out <ref> (default origin/main) detached, lays this branch's tests/
-# over it, runs Pest on the given files, then returns to the branch. A test
-# that proves a claim goes red here and green on the branch.
+# Checks out the merge base with <ref> (default origin/main) detached, lays
+# this branch's tests/ over it, runs Pest on the given files, then returns to
+# the branch. A test that proves a claim goes red here and green on the branch.
+#
+# Exit status: 0 = red (assertions failed on the base), 1 = green (the tests
+# don't prove the change), 3 = errors (the tests never reached their
+# assertions), 2 = usage or setup problem.
+#
+# This swaps the working tree in place rather than using a git worktree: a
+# worktree with a symlinked vendor/ would autoload the branch's app/, because
+# Composer resolves paths from vendor's real location.
 set -euo pipefail
 
 base="origin/main"
 if [[ "${1:-}" == "--base" ]]; then
-    base="$2"
+    base="${2:?--base needs a ref, e.g. --base origin/my-parent-branch}"
     shift 2
 fi
 if [[ $# -eq 0 ]]; then
-    sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'
     exit 2
 fi
 
+args=()
+for arg in "$@"; do
+    case "$arg" in
+        --tia* | --retry)
+            echo "control: $arg would mix cached branch results into the control; run without it." >&2
+            exit 2
+            ;;
+        -*) args+=("$arg") ;;
+        *)
+            if [[ -e "$arg" ]]; then
+                arg="$(cd "$(dirname "$arg")" && pwd)/$(basename "$arg")"
+            fi
+            args+=("$arg")
+            ;;
+    esac
+done
+
 cd "$(git rev-parse --show-toplevel)"
 
-if ! git diff --quiet || ! git diff --cached --quiet; then
-    echo "control: commit or stash your changes first; the run swaps the working tree." >&2
+if [[ -n "$(git status --porcelain)" ]]; then
+    echo "control: commit, stash or move your changes (untracked files too) first; the run swaps the working tree." >&2
     exit 2
 fi
 
@@ -30,9 +55,10 @@ if [[ "$base" == origin/* ]]; then
 fi
 
 branch="$(git symbolic-ref --quiet --short HEAD || git rev-parse HEAD)"
+control="$(git merge-base "$base" HEAD)"
 
-if ! git diff --quiet "$base" HEAD -- composer.lock package-lock.json; then
-    echo "control: warning: dependencies differ from $base; the control runs on this branch's vendor/ and node_modules/." >&2
+if ! git diff --quiet "$control" HEAD -- composer.lock package-lock.json; then
+    echo "control: warning: dependencies differ from the base; the control runs on this branch's vendor/ and node_modules/." >&2
 fi
 
 restore() {
@@ -40,18 +66,29 @@ restore() {
 }
 trap restore EXIT
 
-git checkout --quiet --detach "$base"
+echo "control: if this run is killed, get back with: git checkout --force $branch"
+git checkout --quiet --detach "$control"
 git checkout --quiet "$branch" -- tests
 
-echo "control: running on $(git rev-parse --short "$base") ($base) with tests from $branch"
+echo "control: running on $(git rev-parse --short "$control") (merge base with $base) with tests from $branch"
 set +e
-vendor/bin/pest --compact "$@"
+vendor/bin/pest --compact "${args[@]}"
 status=$?
 set -e
 
 echo
-if [[ $status -eq 0 ]]; then
-    echo "control: GREEN on $base. These tests pass without the change, so they don't prove it."
-    exit 1
-fi
-echo "control: RED on $base (pest exit $status). Read the failures above: each should fail for the reason its claim names, not a setup error."
+case $status in
+    0)
+        echo "control: GREEN on the base. These tests pass without the change, so they don't prove it."
+        exit 1
+        ;;
+    1)
+        echo "control: RED on the base. Read the failures above: each should fail for the reason its claim names."
+        exit 0
+        ;;
+    *)
+        echo "control: ERRORS on the base (pest exit $status): the tests never reached their assertions."
+        echo "control: that is a valid control only when the claim is that the thing doesn't exist on the base (a missing class or route)."
+        exit 3
+        ;;
+esac

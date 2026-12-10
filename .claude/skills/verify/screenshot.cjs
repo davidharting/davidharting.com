@@ -10,6 +10,9 @@
 //
 // Prints the final URL, the HTTP status, and any console errors, which are
 // part of the evidence: a screenshot of an error page is not a proof.
+//
+// Needs Playwright on Node's path. Cloud sandboxes have it preinstalled; it is
+// not a project dependency.
 const { chromium } = require("playwright");
 
 const args = process.argv.slice(2);
@@ -57,10 +60,15 @@ const url = target.startsWith("http") ? target : `${base}${target}`;
         await page.goto(`${new URL(url).origin}/login`);
         await page.fill('input[name="email"]', "admin@example.com");
         await page.fill('input[name="password"]', "password");
-        await Promise.all([
-            page.waitForNavigation(),
-            page.click('input[type="submit"]'),
-        ]);
+        await page.click('input[type="submit"]');
+        await page
+            .waitForURL((current) => current.pathname !== "/login")
+            .catch(() => {
+                console.error(
+                    "Login failed: still on /login. Is the dev database seeded (php artisan migrate:fresh --seed)?",
+                );
+                process.exit(1);
+            });
     }
 
     const response = await page.goto(url, { waitUntil: "networkidle" });

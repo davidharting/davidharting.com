@@ -26,7 +26,6 @@ The PR description must follow this exact structure:
 ### Evidence
 
 [Required. The claim table and proofs from the `verify` skill]
-[Screenshots and videos go in a linked Claude Doc; see the `verify` skill]
 
 ---
 
