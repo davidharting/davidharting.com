@@ -1,9 +1,8 @@
 <?php
 
-use PHPUnit\Framework\TestCase;
+use Illuminate\Support\Facades\Artisan;
 use Symfony\Component\Process\Process;
-
-const NO_NEW_COMMENTS_SCRIPT = __DIR__.'/../../../scripts/no-new-comments.php';
+use Tests\TestCase;
 
 /**
  * Runs a command in the given directory, isolated from the machine's git config, and returns the finished process.
@@ -40,10 +39,23 @@ function writeInRepository(string $repository, string $path, string $contents): 
     file_put_contents("{$repository}/{$path}", $contents);
 }
 
-/** Runs the comment lint from the given directory against the test repository's `main` branch. */
-function lintComments(string $directory): Process
+/**
+ * Runs the comment lint from the given directory against the test repository's `main` branch.
+ *
+ * @return array{exitCode: int, output: string}
+ */
+function lintComments(string $directory, string $base = 'main'): array
 {
-    return runInRepository($directory, [PHP_BINARY, NO_NEW_COMMENTS_SCRIPT, '--base=main']);
+    $workingDirectory = getcwd();
+    chdir($directory);
+
+    try {
+        $exitCode = Artisan::call('lint:new-comments', ['--base' => $base]);
+
+        return ['exitCode' => $exitCode, 'output' => Artisan::output()];
+    } finally {
+        chdir($workingDirectory);
+    }
 }
 
 beforeEach(function () {
@@ -85,15 +97,15 @@ test('passes when the branch adds code without comments', function () {
 
     $lint = lintComments($this->repository);
 
-    expect($lint->getExitCode())->toBe(0)
-        ->and($lint->getOutput())->toContain('No new comments');
+    expect($lint['exitCode'])->toBe(0)
+        ->and($lint['output'])->toContain('No new comments');
 });
 
 test('ignores a comment already on main in a file the branch edits', function () {
     /** @var TestCase $this */
     file_put_contents("{$this->repository}/Existing.php", "function another(): void {}\n", FILE_APPEND);
 
-    expect(lintComments($this->repository)->getExitCode())->toBe(0);
+    expect(lintComments($this->repository)['exitCode'])->toBe(0);
 });
 
 test('fails on a line comment the branch adds, naming the file and line', function () {
@@ -107,8 +119,8 @@ test('fails on a line comment the branch adds, naming the file and line', functi
 
     $lint = lintComments($this->repository);
 
-    expect($lint->getExitCode())->toBe(1)
-        ->and($lint->getOutput())->toContain('Added.php:3  // Explain the number.');
+    expect($lint['exitCode'])->toBe(1)
+        ->and($lint['output'])->toContain('Added.php:3  // Explain the number.');
 });
 
 test('fails on comments added in committed, uncommitted and untracked files alike', function () {
@@ -121,10 +133,10 @@ test('fails on comments added in committed, uncommitted and untracked files alik
 
     $lint = lintComments($this->repository);
 
-    expect($lint->getExitCode())->toBe(1)
-        ->and($lint->getOutput())->toContain('Committed.php:3  # Committed.')
-        ->and($lint->getOutput())->toContain('Existing.php:8  /* Uncommitted. */')
-        ->and($lint->getOutput())->toContain('Untracked.php:3  // Untracked.');
+    expect($lint['exitCode'])->toBe(1)
+        ->and($lint['output'])->toContain('Committed.php:3  # Committed.')
+        ->and($lint['output'])->toContain('Existing.php:8  /* Uncommitted. */')
+        ->and($lint['output'])->toContain('Untracked.php:3  // Untracked.');
 });
 
 test('fails on a docblock with prose, even beside type tags', function () {
@@ -145,8 +157,8 @@ test('fails on a docblock with prose, even beside type tags', function () {
 
     $lint = lintComments($this->repository);
 
-    expect($lint->getExitCode())->toBe(1)
-        ->and($lint->getOutput())->toContain('Added.php:3  /** * Adds the numbers.');
+    expect($lint['exitCode'])->toBe(1)
+        ->and($lint['output'])->toContain('Added.php:3  /** * Adds the numbers.');
 });
 
 test('fails on prose after a type tag', function (string $docblock) {
@@ -155,8 +167,8 @@ test('fails on prose after a type tag', function (string $docblock) {
 
     $lint = lintComments($this->repository);
 
-    expect($lint->getExitCode())->toBe(1)
-        ->and($lint->getOutput())->toContain("Added.php:3  {$docblock}");
+    expect($lint['exitCode'])->toBe(1)
+        ->and($lint['output'])->toContain("Added.php:3  {$docblock}");
 })->with([
     'a @param description' => '/** @param int $age In years, because the API rejects months. */',
     'a @return description' => '/** @return int Whether the user may vote. */',
@@ -188,7 +200,7 @@ test('allows docblocks made only of type tags', function () {
         }
         PHP);
 
-    expect(lintComments($this->repository)->getExitCode())->toBe(0);
+    expect(lintComments($this->repository)['exitCode'])->toBe(0);
 });
 
 test('fails on Blade, HTML and @php comments in Blade views', function () {
@@ -206,10 +218,10 @@ test('fails on Blade, HTML and @php comments in Blade views', function () {
 
     $lint = lintComments($this->repository);
 
-    expect($lint->getExitCode())->toBe(1)
-        ->and($lint->getOutput())->toContain('page.blade.php:2  {{-- Blade note --}}')
-        ->and($lint->getOutput())->toContain('page.blade.php:3  <!-- HTML note -->')
-        ->and($lint->getOutput())->toContain('page.blade.php:5  // PHP note');
+    expect($lint['exitCode'])->toBe(1)
+        ->and($lint['output'])->toContain('page.blade.php:2  {{-- Blade note --}}')
+        ->and($lint['output'])->toContain('page.blade.php:3  <!-- HTML note -->')
+        ->and($lint['output'])->toContain('page.blade.php:5  // PHP note');
 });
 
 test('fails on a comment the branch edits', function () {
@@ -219,8 +231,8 @@ test('fails on a comment the branch edits', function () {
 
     $lint = lintComments($this->repository);
 
-    expect($lint->getExitCode())->toBe(1)
-        ->and($lint->getOutput())->toContain('Existing.php:3  // A comment that is reworded on the branch.');
+    expect($lint['exitCode'])->toBe(1)
+        ->and($lint['output'])->toContain('Existing.php:3  // A comment that is reworded on the branch.');
 });
 
 test('fails on a second copy of a comment already on main', function () {
@@ -229,16 +241,16 @@ test('fails on a second copy of a comment already on main', function () {
 
     $lint = lintComments($this->repository);
 
-    expect($lint->getExitCode())->toBe(1)
-        ->and($lint->getOutput())->toContain('Existing.php:8  // A comment that is already on main.')
-        ->and($lint->getOutput())->not->toContain('Existing.php:3');
+    expect($lint['exitCode'])->toBe(1)
+        ->and($lint['output'])->toContain('Existing.php:8  // A comment that is already on main.')
+        ->and($lint['output'])->not->toContain('Existing.php:3');
 });
 
 test('ignores an existing comment when its file is renamed', function () {
     /** @var TestCase $this */
     gitInRepository($this->repository, ['mv', 'Existing.php', 'Renamed.php']);
 
-    expect(lintComments($this->repository)->getExitCode())->toBe(0);
+    expect(lintComments($this->repository)['exitCode'])->toBe(0);
 });
 
 test('ignores an existing comment moved into another file', function () {
@@ -246,14 +258,14 @@ test('ignores an existing comment moved into another file', function () {
     writeInRepository($this->repository, 'Moved.php', file_get_contents("{$this->repository}/Existing.php"));
     file_put_contents("{$this->repository}/Existing.php", "<?php\n");
 
-    expect(lintComments($this->repository)->getExitCode())->toBe(0);
+    expect(lintComments($this->repository)['exitCode'])->toBe(0);
 });
 
 test('finds files whose names are not ASCII', function () {
     /** @var TestCase $this */
     writeInRepository($this->repository, 'Café.php', "<?php\n\n// Explain the café.\n");
 
-    expect(lintComments($this->repository)->getOutput())->toContain('Café.php:3  // Explain the café.');
+    expect(lintComments($this->repository)['output'])->toContain('Café.php:3  // Explain the café.');
 });
 
 test('checks the whole repository when run from a subdirectory', function () {
@@ -261,13 +273,13 @@ test('checks the whole repository when run from a subdirectory', function () {
     writeInRepository($this->repository, 'app/Model.php', "<?php\n");
     writeInRepository($this->repository, 'Added.php', "<?php\n\n// Explain the number.\n");
 
-    expect(lintComments("{$this->repository}/app")->getOutput())->toContain('Added.php:3  // Explain the number.');
+    expect(lintComments("{$this->repository}/app")['output'])->toContain('Added.php:3  // Explain the number.');
 });
 
-test('exits with status 2 on an unknown argument', function () {
+test('exits with status 2 when the base branch does not exist', function () {
     /** @var TestCase $this */
-    $lint = runInRepository($this->repository, [PHP_BINARY, NO_NEW_COMMENTS_SCRIPT, '--bse=main']);
+    $lint = lintComments($this->repository, base: 'no-such-branch');
 
-    expect($lint->getExitCode())->toBe(2)
-        ->and($lint->getErrorOutput())->toContain('Unknown argument: --bse=main');
+    expect($lint['exitCode'])->toBe(2)
+        ->and($lint['output'])->toContain('git merge-base no-such-branch HEAD failed');
 });
