@@ -11,7 +11,8 @@ Run these checks before every commit.
 
 1. **Format code**: Run `mise run format` (or `vendor/bin/pint && npm run format` where mise isn't available)
 2. **Run tests**: Run `php artisan test` and ensure all tests pass
-3. **Review for debug code**: Check for leftover `dd()`, `dump()`, `console.log()`, etc.
+3. **No new comments**: `php artisan lint:new-comments` must pass; once the docs pass has run, pass `--base=<docs-pass commit sha>` (see "Comments" in `CLAUDE.md`).
+4. **Review for debug code**: Check for leftover `dd()`, `dump()`, `console.log()`, etc.
 
 ## Commit Quality
 

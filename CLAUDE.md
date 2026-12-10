@@ -136,6 +136,15 @@ TIA is opt-in: pass `--tia`. Use it in your dev loop. After each change, run `ve
 - Include tests as you go rather than at the end. Tests should be committed with the relevant application changes.
 - Never push to `main` and never merge a pull request. Commit on a feature branch, push that branch, and open a PR (see the `make-pr` skill). I review every PR and merge it myself, or explicitly tell you to merge it.
 
+### Comments
+
+Write code comment-free, then document it in one pass at the end.
+
+- While developing, keep `php artisan lint:new-comments` green. It lists every comment the branch adds to PHP and Blade files compared with `origin/main` (`--base=<branch>` in a stack), prose docblocks included, so `make:` stub docblocks get deleted. Type-only docblocks are allowed: type tags with no description (`/** @var TestCase $this */`, `@param` array shapes). Say it in the code instead: a clearer name, a smaller function, a named constant.
+- After `verify` and before the subagent reviews, the `docs-pass` skill documents the branch in a fresh subagent that never saw the development work, so it pressure-tests how clear the code is: PHPDoc on public items, then unclear spots and missing whys, fixed in code where it can and with a light comment where it can't.
+- After the docs pass, run the lint against the docs commit, `--base=<docs-pass commit sha>`. It should list only summary docblocks on public items your review fixes added, written the way the docs pass would.
+- CI doesn't run the lint, because the docs pass's comments have to merge. Existing comments are never flagged.
+
 ### Testing
 
 - Write tests for all changes
