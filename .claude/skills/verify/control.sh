@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Run this branch's tests against the base branch's application code.
 #
-# Usage: .claude/skills/verify/control.sh [--base <ref>] <test file or dir>... [-- <pest options>]
+# Usage: .claude/skills/verify/control.sh [--base <ref>] <test files or dirs> [pest options]
 #
 # Checks out <ref> (default origin/main) detached, lays this branch's tests/
 # over it, runs Pest on the given files, then returns to the branch. A test
