@@ -48,12 +48,14 @@ Done when every claim is marked proven, failing or unproven, at the head commit.
 
 ## 4. Share the evidence
 
-Default to the PR description, under `### Evidence` (the `make-pr` format):
+Evidence lives in one **PR comment**, headed `## Evidence`; the PR description carries only a summary that links to it. Post the comment once the PR exists (`gh api repos/{owner}/{repo}/issues/{n}/comments -F body=@evidence.md`) and keep its URL.
+
+The comment holds the full claim table and the proofs:
 
 ```markdown
-### Evidence
+## Evidence
 
-Verified at <short sha>.
+Verified at <short sha>. Screenshots: [Evidence: <PR title>](<Claude Doc link>)
 
 | Claim                                | main  | This branch        | Evidence                                      |
 | ------------------------------------ | ----- | ------------------ | --------------------------------------------- |
@@ -68,10 +70,21 @@ Verified at <short sha>.
 ```
 
 - Keep long output in `<details>` blocks, trimmed to the lines that show the result.
-- Screenshots and videos can't be uploaded to a PR through the API. Put them in a Claude Doc titled "Evidence: <PR title>" when the Docs tools are available (an image goes in by uploading it to the doc's artifact, recording it as a blob, then embedding `![alt](blob/<id>)`; the upload refuses files under `/tmp`, so save shots elsewhere), and link it from the Evidence section; in a project thread, also attach them to your message from `/mnt/project-files/<topic>/`. Without either, say where they are and lean on the preview URL.
-- When the evidence outgrows a readable PR description (many claims, many images), move it to a PR comment or the Claude Doc and leave the claim table and a link in the description.
-- Re-run and refresh the evidence when later commits change a claimed behavior.
+- Screenshots and videos can't be uploaded to a PR through the API. Put them in a Claude Doc titled "Evidence: <PR title>" when the Docs tools are available (an image goes in by uploading it to the doc's artifact, recording it as a blob, then embedding `![alt](blob/<id>)`; the upload refuses files under `/tmp`, so save shots elsewhere), and link it from the comment. In a project thread, also save them under `/mnt/project-files/<topic>/` and attach them to your message, which puts them in the project's Library. Without either, say where they are and lean on the preview URL.
 
-Done when the Evidence section names the PR's current head commit, or says which later commits didn't touch the claims.
+The description's `### Evidence` section (the `make-pr` format) is the summary: one line per claim with its verdict, and a link to the comment.
+
+```markdown
+### Evidence
+
+All 2 claims proven at <short sha>, red on main and green here ([evidence](<comment URL>)):
+
+- Searching "lim" lists liminal first
+- Logged-out visitors can't see drafts
+```
+
+Name any claim that is failing or unproven in the summary too. When later commits change a claimed behavior, re-run its proof, edit the comment, and update the sha in both places.
+
+Done when the comment and the summary both name the PR's current head commit, or say which later commits didn't touch the claims.
 
 When iterating with David in a thread rather than handing back a PR, evidence is optional: offer it, or send the one screenshot or test run that answers his question.
