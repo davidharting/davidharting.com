@@ -48,7 +48,7 @@ Done when every claim is marked proven, failing or unproven, at the head commit.
 
 ## 4. Share the evidence
 
-Evidence lives in one **PR comment**, headed `## Evidence`; the PR description carries only a summary that links to it. Post the comment once the PR exists (`gh api repos/{owner}/{repo}/issues/{n}/comments -F body=@evidence.md`) and keep its URL.
+Evidence lives in one **PR comment**, headed `## Evidence`; the PR description carries only a summary that links to it. Post the comment once the PR exists (`gh api repos/{owner}/{repo}/issues/{n}/comments -F body=@evidence.md`) and keep its URL. Since the comment needs a PR, you may open it as a draft, post the evidence, fill in the summary, then mark it ready for review.
 
 The comment holds the full claim table and the proofs:
 
