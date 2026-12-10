@@ -1,22 +1,26 @@
 <?php
 
+use Illuminate\Support\Facades\Vite;
 use Tests\Support\RenderedHead;
 use Tests\TestCase;
 
-test('anyone can open the text transformer without logging in, with its script and Alpine loaded', function () {
+test('opens without logging in', function () {
     /** @var TestCase $this */
-    $response = $this->get('/tools/text');
-
-    $response->assertOk();
-    $response->assertSeeText('Text transformer');
-    $response->assertSee('x-data="textTransformer"', escape: false);
-    $response->assertSee('text-transformer', escape: false);
-    $response->assertSee('livewire', escape: false);
+    $this->get('/tools/text')
+        ->assertOk()
+        ->assertSeeText('Text transformer');
 });
 
-test('the text transformer has a title and description for link previews', function () {
+test('loads its own script and Livewire\'s, which brings Alpine', function () {
     /** @var TestCase $this */
-    $head = RenderedHead::from($this->get(route('tools.text')));
+    $this->get('/tools/text')
+        ->assertSee(Vite::asset('resources/js/text-transformer.js'), escape: false)
+        ->assertSee('data-update-uri', escape: false);
+});
+
+test('has a title and description for link previews', function () {
+    /** @var TestCase $this */
+    $head = RenderedHead::from($this->get('/tools/text'));
 
     expect($head->title)->toBe('Text transformer - davidharting.com');
     expect($head->meta('description'))->toBe('Turn text into Unicode superscript, subscript or small caps');

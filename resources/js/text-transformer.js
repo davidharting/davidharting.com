@@ -103,8 +103,8 @@ const COPY_FEEDBACK_LASTS_MILLISECONDS = 1500;
 document.addEventListener("alpine:init", () => {
     window.Alpine.data("textTransformer", () => ({
         input: "",
-        copiedKey: null,
-        copyFailedKey: null,
+        // The last copy, as { key, copied }, until its feedback times out.
+        lastCopy: null,
         status: "",
         resetTimer: null,
 
@@ -121,13 +121,10 @@ document.addEventListener("alpine:init", () => {
         },
 
         buttonLabel(result) {
-            if (this.copiedKey === result.key) {
-                return "Copied!";
+            if (this.lastCopy?.key !== result.key) {
+                return "Copy";
             }
-            if (this.copyFailedKey === result.key) {
-                return "Text selected";
-            }
-            return "Copy";
+            return this.lastCopy.copied ? "Copied!" : "Text selected";
         },
 
         /**
@@ -137,20 +134,17 @@ document.addEventListener("alpine:init", () => {
         async copy(result, textElement) {
             try {
                 await navigator.clipboard.writeText(result.text);
-                this.copiedKey = result.key;
-                this.copyFailedKey = null;
+                this.lastCopy = { key: result.key, copied: true };
                 this.status = `${result.label} copied`;
             } catch {
-                this.copyFailedKey = result.key;
-                this.copiedKey = null;
+                this.lastCopy = { key: result.key, copied: false };
                 this.status = `Couldn't copy. ${result.label} text is selected instead.`;
                 window.getSelection().selectAllChildren(textElement);
             }
 
             clearTimeout(this.resetTimer);
             this.resetTimer = setTimeout(() => {
-                this.copiedKey = null;
-                this.copyFailedKey = null;
+                this.lastCopy = null;
             }, COPY_FEEDBACK_LASTS_MILLISECONDS);
         },
     }));
