@@ -19,7 +19,7 @@ foreach (array_slice($argv, 1) as $argument) {
 // git reports changed paths from the repository root, so a run from a subdirectory would miss every file.
 chdir(trim(git(['rev-parse', '--show-toplevel'])));
 $mergeBase = trim(git(['merge-base', $base, 'HEAD']));
-['before' => $basePaths, 'after' => $currentPaths] = changedFiles($mergeBase);
+['atMergeBase' => $basePaths, 'onDisk' => $currentPaths] = changedFiles($mergeBase);
 
 $commentsOnBase = [];
 foreach ($basePaths as $path) {
@@ -76,17 +76,15 @@ function git(array $arguments): string
 /**
  * Lists the PHP and Blade files the working tree changes since the merge base, untracked files included.
  *
- * `before` holds the paths to read at the merge base, `after` the paths to read from disk.
- *
- * @return array{before: list<string>, after: list<string>}
+ * @return array{atMergeBase: list<string>, onDisk: list<string>}
  */
 function changedFiles(string $mergeBase): array
 {
     $paths = fn (array $arguments): array => array_values(array_filter(explode("\0", git([...$arguments, '--', '*.php']))));
 
     return [
-        'before' => $paths(['diff', '-z', '--name-only', '--no-renames', '--diff-filter=a', $mergeBase]),
-        'after' => [
+        'atMergeBase' => $paths(['diff', '-z', '--name-only', '--no-renames', '--diff-filter=a', $mergeBase]),
+        'onDisk' => [
             ...$paths(['diff', '-z', '--name-only', '--no-renames', '--diff-filter=d', $mergeBase]),
             ...$paths(['ls-files', '-z', '--others', '--exclude-standard']),
         ],

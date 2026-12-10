@@ -3,6 +3,8 @@
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Process\Process;
 
+const NO_NEW_COMMENTS_SCRIPT = __DIR__.'/../../../scripts/no-new-comments.php';
+
 /**
  * Runs a command in the given directory, isolated from the machine's git config, and returns the finished process.
  *
@@ -41,7 +43,7 @@ function writeInRepository(string $repository, string $path, string $contents): 
 /** Runs the comment lint from the given directory against the test repository's `main` branch. */
 function lintComments(string $directory): Process
 {
-    return runInRepository($directory, [PHP_BINARY, dirname(__DIR__, 3).'/scripts/no-new-comments.php', '--base=main']);
+    return runInRepository($directory, [PHP_BINARY, NO_NEW_COMMENTS_SCRIPT, '--base=main']);
 }
 
 beforeEach(function () {
@@ -259,7 +261,7 @@ test('checks the whole repository when run from a subdirectory', function () {
 
 test('exits with status 2 on an unknown argument', function () {
     /** @var TestCase $this */
-    $lint = runInRepository($this->repository, [PHP_BINARY, dirname(__DIR__, 3).'/scripts/no-new-comments.php', '--bse=main']);
+    $lint = runInRepository($this->repository, [PHP_BINARY, NO_NEW_COMMENTS_SCRIPT, '--bse=main']);
 
     expect($lint->getExitCode())->toBe(2)
         ->and($lint->getErrorOutput())->toContain('Unknown argument: --bse=main');
