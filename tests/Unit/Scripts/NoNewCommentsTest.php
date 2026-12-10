@@ -20,9 +20,9 @@ function commitEverything(string $repository, string $message): void
     runInRepository($repository, ['git', '-c', 'user.name=Test', '-c', 'user.email=test@example.com', 'commit', '-q', '-m', $message]);
 }
 
-function lintComments(string $repository): Process
+function lintComments(string $directory): Process
 {
-    return runInRepository($repository, [PHP_BINARY, dirname(__DIR__, 3).'/scripts/no-new-comments.php', '--base=main']);
+    return runInRepository($directory, [PHP_BINARY, dirname(__DIR__, 3).'/scripts/no-new-comments.php', '--base=main']);
 }
 
 beforeEach(function () {
@@ -140,4 +140,29 @@ test('carries existing comments through a renamed file', function () {
     runInRepository($this->repository, ['git', 'mv', 'Existing.php', 'Renamed.php']);
 
     expect(lintComments($this->repository)->getExitCode())->toBe(0);
+});
+
+test('carries a comment through code moved to another file', function () {
+    /** @var TestCase $this */
+    $existing = file_get_contents("{$this->repository}/Existing.php");
+    file_put_contents("{$this->repository}/Moved.php", $existing);
+    unlink("{$this->repository}/Existing.php");
+    file_put_contents("{$this->repository}/Existing.php", "<?php\n");
+
+    expect(lintComments($this->repository)->getExitCode())->toBe(0);
+});
+
+test('fails on prose behind a tag that carries no type, like @todo', function () {
+    /** @var TestCase $this */
+    file_put_contents("{$this->repository}/Added.php", "<?php\n\n/** @todo Remove this hack. */\n\$number = 2;\n");
+
+    expect(lintComments($this->repository)->getOutput())->toContain('Added.php:3  /** @todo Remove this hack. */');
+});
+
+test('checks the whole repository when run from a subdirectory', function () {
+    /** @var TestCase $this */
+    mkdir("{$this->repository}/app");
+    file_put_contents("{$this->repository}/Added.php", "<?php\n\n// Explain the number.\n");
+
+    expect(lintComments("{$this->repository}/app")->getOutput())->toContain('Added.php:3  // Explain the number.');
 });

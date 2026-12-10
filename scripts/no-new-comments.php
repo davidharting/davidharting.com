@@ -1,5 +1,7 @@
 <?php
 
+const TYPE_TAG = '/^@(var|param|return|throws|use|extends|implements|mixin|method|property(-read|-write)?|template(-covariant|-contravariant)?|(phpstan|psalm)-[\\w-]+)\\b/';
+
 $base = 'origin/main';
 foreach (array_slice($argv, 1) as $argument) {
     if (str_starts_with($argument, '--base=')) {
@@ -10,17 +12,25 @@ foreach (array_slice($argv, 1) as $argument) {
     }
 }
 
+chdir(trim(git(['rev-parse', '--show-toplevel'])));
 $mergeBase = trim(git(['merge-base', $base, 'HEAD']));
+['before' => $basePaths, 'after' => $currentPaths] = changedFiles($mergeBase);
 
-$newComments = [];
-foreach (changedFiles($mergeBase) as $path => $basePath) {
-    $current = file_get_contents($path);
-    $original = $basePath === null ? '' : git(['show', "{$mergeBase}:{$basePath}"]);
-
-    foreach (addedComments(comments($path, $original), comments($path, $current)) as $comment) {
-        $newComments[] = sprintf('%s:%d  %s', $path, $comment['line'], preview($comment['text']));
+$commentsOnBase = [];
+foreach ($basePaths as $path) {
+    array_push($commentsOnBase, ...comments($path, git(['show', "{$mergeBase}:{$path}"])));
+}
+$commentsNow = [];
+foreach ($currentPaths as $path) {
+    foreach (comments($path, file_get_contents($path)) as $comment) {
+        $commentsNow[] = [...$comment, 'path' => $path];
     }
 }
+
+$newComments = array_map(
+    fn (array $comment): string => sprintf('%s:%d  %s', $comment['path'], $comment['line'], preview($comment['text'])),
+    addedComments($commentsOnBase, $commentsNow),
+);
 
 if ($newComments === []) {
     echo "No new comments since {$base}.\n";
@@ -30,7 +40,7 @@ if ($newComments === []) {
 echo 'This branch adds '.count($newComments)." comment(s) since {$base}:\n\n";
 echo implode("\n", $newComments)."\n\n";
 echo "Comments are forbidden until the docs pass. Make the code say it instead: a clearer name,\n";
-echo "a smaller function, a named constant. Type-only docblocks (every line an @tag) are allowed.\n";
+echo "a smaller function, a named constant. Type-only docblocks (@var, @param, @return...) are allowed.\n";
 exit(1);
 
 /**
@@ -49,33 +59,30 @@ function git(array $arguments): string
 }
 
 /**
- * @return array<string, string|null>
+ * @return array{before: list<string>, after: list<string>}
  */
 function changedFiles(string $mergeBase): array
 {
-    $files = [];
+    $before = [];
+    $after = [];
     foreach (array_filter(explode("\n", git(['diff', '--name-status', '-M', $mergeBase]))) as $line) {
         $fields = explode("\t", $line);
-        $status = $fields[0][0];
-        if ($status === 'D') {
-            continue;
-        }
-        $path = end($fields);
-        $files[$path] = match ($status) {
-            'A' => null,
-            'R', 'C' => $fields[1],
-            default => $path,
+        match ($fields[0][0]) {
+            'A' => $after[] = $fields[1],
+            'D' => $before[] = $fields[1],
+            'R' => [$before[] = $fields[1], $after[] = $fields[2]],
+            'C' => $after[] = $fields[2],
+            default => [$before[] = $fields[1], $after[] = $fields[1]],
         };
     }
-    foreach (array_filter(explode("\n", git(['ls-files', '--others', '--exclude-standard']))) as $path) {
-        $files[$path] = null;
-    }
+    array_push($after, ...array_filter(explode("\n", git(['ls-files', '--others', '--exclude-standard']))));
 
-    return array_filter(
-        $files,
-        fn (string $path): bool => str_ends_with($path, '.php') && is_file($path),
-        ARRAY_FILTER_USE_KEY,
-    );
+    $isPhp = fn (string $path): bool => str_ends_with($path, '.php');
+
+    return [
+        'before' => array_values(array_filter($before, $isPhp)),
+        'after' => array_values(array_filter($after, fn (string $path): bool => $isPhp($path) && is_file($path))),
+    ];
 }
 
 /**
@@ -113,13 +120,15 @@ function isTypeOnlyDocblock(array $token): bool
     $body = preg_replace('#^/\*\*|\*/$#', '', $token[1]);
     $lines = array_filter(array_map(fn (string $line): string => trim(ltrim(trim($line), '*')), explode("\n", $body)));
 
-    return $lines !== [] && array_all($lines, fn (string $line): bool => str_starts_with($line, '@'));
+    return $lines !== [] && array_all($lines, fn (string $line): bool => preg_match(TYPE_TAG, $line) === 1);
 }
 
 /**
+ * @template TComment of array{line: int, text: string}
+ *
  * @param  list<array{line: int, text: string}>  $before
- * @param  list<array{line: int, text: string}>  $after
- * @return list<array{line: int, text: string}>
+ * @param  list<TComment>  $after
+ * @return list<TComment>
  */
 function addedComments(array $before, array $after): array
 {
