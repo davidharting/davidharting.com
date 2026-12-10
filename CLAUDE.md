@@ -136,6 +136,14 @@ TIA is opt-in: pass `--tia`. Use it in your dev loop. After each change, run `ve
 - Include tests as you go rather than at the end. Tests should be committed with the relevant application changes.
 - Never push to `main` and never merge a pull request. Commit on a feature branch, push that branch, and open a PR (see the `make-pr` skill). I review every PR and merge it myself, or explicitly tell you to merge it.
 
+### Comments
+
+Write code comment-free, then document it in one pass at the end.
+
+- While developing, keep `php scripts/no-new-comments.php` green. It lists every comment the branch adds compared with `origin/main` (`--base=<branch>` in a stack), prose docblocks included, so `make:` stub docblocks get deleted. Type-only docblocks, where every line is an `@` tag (`/** @var TestCase $this */`, `@param` array shapes), are allowed. Say it in the code instead: a clearer name, a smaller function, a named constant.
+- After `verify`, the `docs-pass` skill documents the branch in a fresh subagent: PHPDoc on public items, then unclear spots and missing whys, fixed in code where it can and with a light comment where it can't.
+- CI doesn't run the lint, because the docs pass's comments have to merge. Existing comments are never flagged.
+
 ### Testing
 
 - Write tests for all changes
@@ -152,6 +160,8 @@ TIA is opt-in: pass `--tia`. Use it in your dev loop. After each change, run `ve
 PR size: prefer reviewable PR stacks. Ideally each PR establishes one cohesive thing. A good rule of thumb is <=10 non-generated files and <=500 lines. Previews usually make sense on the tip of the stack instead of each layer (see PR preview environments above for how to preview a stack).
 
 Evidence: David reviews evidence before code. Before asking David to review a PR, run the `verify` skill with your proposed claims. A fresh-context subagent without the development context drafts its own claims, reconciles them with yours, and proves the result: its evidence goes in a PR comment, and the PR description's `### Evidence` section summarizes the claims and links to it.
+
+Docs pass: once the evidence is in, run the `docs-pass` skill (see Comments above), then the subagent reviews below, so the reviewers read the documented code.
 
 Subagent reviews: after opening a PR (and before asking David to review), run fresh-context subagent reviews, one per lens, for each lens relevant to the change. Address the findings (fix, or note in the thread why not), then summarize what each review found. Lenses:
 
