@@ -4,17 +4,23 @@ use Illuminate\Support\Facades\Vite;
 use Tests\Support\RenderedHead;
 use Tests\TestCase;
 
-test('opens without logging in', function () {
+test('shows the page to logged-out visitors', function () {
     /** @var TestCase $this */
     $this->get('/tools/text')
         ->assertOk()
         ->assertSeeText('Text transformer');
 });
 
-test('loads its own script and Livewire\'s, which brings Alpine', function () {
+test('loads the transformer script', function () {
     /** @var TestCase $this */
     $this->get('/tools/text')
-        ->assertSee(Vite::asset('resources/js/text-transformer.js'), escape: false)
+        ->assertSee(Vite::asset('resources/js/text-transformer.js'), escape: false);
+});
+
+test("loads Livewire's script, which brings Alpine", function () {
+    /** @var TestCase $this */
+    // data-update-uri only appears on Livewire's script tag.
+    $this->get('/tools/text')
         ->assertSee('data-update-uri', escape: false);
 });
 
