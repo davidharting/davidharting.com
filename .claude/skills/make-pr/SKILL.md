@@ -71,4 +71,4 @@ Post a PR comment summarizing what each review found and what you did about it, 
 
 ### Ready for review
 
-Mark the PR ready (`gh api -X POST repos/{owner}/{repo}/pulls/{n}/ccr/ready_for_review` where `gh pr ready` isn't available), then tell David.
+Mark the PR ready (`gh pr ready`, or your harness's equivalent), then tell David.
