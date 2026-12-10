@@ -151,7 +151,7 @@ TIA is opt-in: pass `--tia`. Use it in your dev loop. After each change, run `ve
 
 PR size: prefer reviewable PR stacks. Ideally each PR establishes one cohesive thing. A good rule of thumb is <=10 non-generated files and <=500 lines. Previews usually make sense on the tip of the stack instead of each layer (see PR preview environments above for how to preview a stack).
 
-Evidence: David reviews evidence before code. Before asking David to review a PR, run the `verify` skill: its evidence goes in a PR comment, and the PR description's `### Evidence` section summarizes the claims and links to it.
+Evidence: David reviews evidence before code. Before asking David to review a PR, run the `verify` skill with your proposed claims. A fresh-context subagent without the development context drafts its own claims, reconciles them with yours, and proves the result: its evidence goes in a PR comment, and the PR description's `### Evidence` section summarizes the claims and links to it.
 
 Subagent reviews: after opening a PR (and before asking David to review), run fresh-context subagent reviews, one per lens, for each lens relevant to the change. Address the findings (fix, or note in the thread why not), then summarize what each review found. Lenses:
 

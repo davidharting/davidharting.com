@@ -1,17 +1,30 @@
 ---
 name: verify
 description: Gather PR evidence, claims proven red on main and green on the branch. Use before opening or updating a PR for David, or when asked for proof that a change works.
+context: fork
+agent: general-purpose
+background: false
 ---
 
 # Verify
 
 David reviews **evidence** before code. Your job is to turn a change into a short list of **claims**, prove each one against a **control** (the base branch, usually `main`), and hand back evidence a skeptical reviewer would accept without opening the diff.
 
+You are an **independent verifier**: you start without the development conversation, so you judge the change by what it does, not by what its author meant. Your input is `$ARGUMENTS`: a PR number or branch, any issue it closes, and the author's proposed claims. Read the issue, the PR description and `git diff origin/main...HEAD`; nothing else about the change is given to you. Leave the code as you found it (revert any hand mutation); a failing claim goes back to the author in your report, not into a fix. If you were loaded into a conversation that already holds the development work (a harness that ignores `context: fork`), hand this skill to a fresh subagent with only those inputs instead of running it yourself.
+
 A behavior change is proven when the same check is **green on the branch and red on the control**. A **regression claim** pins down behavior that already exists (a new regression test, a refactor), so its check is green on both by design; it is proven by showing the test catches a break, with mutation (step 2). For a one-off probe inside any step, use the `pest-plugin-agent` skill.
 
 ## 1. List the claims
 
-Write each claim as one plain-English sentence about behavior a user, an admin, or a caller can observe, in the form "on this branch X; on main Y". Read the issue or ticket and `git diff origin/main...HEAD` to find them.
+Write each claim as one plain-English sentence about behavior a user, an admin, or a caller can observe, in the form "on this branch X; on main Y".
+
+Draft your own list from the issue and the diff **before** reading the author's proposed claims, then reconcile the two:
+
+- **Added**: a behavior in the diff or the issue the author didn't claim, including failure paths they skipped.
+- **Challenged**: an author claim the diff doesn't support, that is too vague to prove, or that the issue asked for differently.
+- **Agreed**: everything else.
+
+Prove the reconciled list. Report what you added and challenged in your hand-back, so the author can answer: fix the code, drop the claim, or explain and run you again with that note.
 
 - One claim per distinct behavior: a new page, a changed rule, a fixed bug, a new MCP tool response, a permission boundary.
 - Include the important failure paths the change affects (empty, invalid input, logged out, not allowed), not just the happy path.
@@ -86,5 +99,7 @@ All 2 claims proven at <short sha>, red on main and green here ([evidence](<comm
 Name any claim that is failing or unproven in the summary too. When later commits change a claimed behavior, re-run its proof, edit the comment, and update the sha in both places.
 
 Done when the comment and the summary both name the PR's current head commit, or say which later commits didn't touch the claims.
+
+Your final message is the hand-back: the comment URL, the summary block for the description, and any failing or unproven claims. If there is no PR yet, return the comment body instead of posting it.
 
 When iterating with David in a thread rather than handing back a PR, evidence is optional: offer it, or send the one screenshot or test run that answers his question.
