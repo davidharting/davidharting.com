@@ -8,7 +8,7 @@ background: false
 
 # Docs pass
 
-Code on this repo is written **comment-free**: while developing, `php scripts/no-new-comments.php` must stay green. Once the author is satisfied and `verify` has proven the change, you document it in one pass. You are a **newcomer** to this code: you start without the development conversation, so what puzzles you will puzzle the next reader. If you were loaded into a conversation that already holds the development work (a harness that ignores `context: fork`), hand this skill to a fresh subagent with only the inputs below instead of running it yourself.
+Code on this repo is written **comment-free**: while developing, `php scripts/no-new-comments.php` must stay green. Once the author is satisfied and `verify` has proven the change, you document it in one pass. You are a **newcomer** to this code and an independent reader: you start fresh, with this skill and its arguments but none of the development conversation (`context: fork` starts a new subagent; it doesn't copy the author's context). What puzzles you will puzzle the next reader, so document what the code tells you, not what the author meant. If you were loaded into a conversation that already holds the development work (a harness that ignores `context: fork`), hand this skill to a fresh subagent with only the inputs below instead of running it yourself.
 
 Your input is `$ARGUMENTS`: a PR number or branch, and the base when it isn't `origin/main` (a stacked PR's parent branch). Your scope is the code the branch adds or changes: `git diff <base>...HEAD`, PHP and Blade. Leave the rest of the codebase alone, comments included.
 
