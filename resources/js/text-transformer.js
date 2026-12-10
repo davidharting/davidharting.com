@@ -5,52 +5,81 @@
  * Unicode only has some of these letters. A character with no form in a
  * style is left as typed, and the page lists those characters under the
  * result so you know which ones didn't change.
+ *
+ * To add a style, add an entry to STYLES.
  */
 
 /**
- * Builds a character map from two equal-length strings of code points.
+ * Builds a character map from two strings with the same number of code
+ * points, pairing them up in order.
  */
 function charMap(from, to) {
     const fromChars = [...from];
     const toChars = [...to];
+    if (fromChars.length !== toChars.length) {
+        throw new Error(
+            `charMap: ${fromChars.length} characters map to ${toChars.length}`,
+        );
+    }
     return new Map(fromChars.map((char, index) => [char, toChars[index]]));
 }
 
-const SUPERSCRIPT = charMap(
-    "0123456789+-=()abcdefghijklmnoprstuvwxyzABDEGHIJKLMNOPRTUVW",
-    "⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾ᵃᵇᶜᵈᵉᶠᵍʰⁱʲᵏˡᵐⁿᵒᵖʳˢᵗᵘᵛʷˣʸᶻᴬᴮᴰᴱᴳᴴᴵᴶᴷᴸᴹᴺᴼᴾᴿᵀᵁⱽᵂ",
-);
-
-const SUBSCRIPT = charMap(
-    "0123456789+-=()aehijklmnoprstuvxβγρφχ",
-    "₀₁₂₃₄₅₆₇₈₉₊₋₌₍₎ₐₑₕᵢⱼₖₗₘₙₒₚᵣₛₜᵤᵥₓᵦᵧᵨᵩᵪ",
-);
+const isLetterOrDigit = (char) => /[\p{L}\p{N}]/u.test(char);
+const isLowercaseLetter = (char) => /\p{Ll}/u.test(char);
 
 /**
- * Small caps keep capitals as capitals, so only lowercase letters map.
- * There is no small capital X; a lowercase x already looks like one.
- */
-const SMALL_CAPS = charMap(
-    "abcdefghijklmnoprstuvwxyz",
-    "ᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴘʀꜱᴛᴜᴠᴡxʏᴢ",
-);
-
-/**
- * Transforms text with a map. A capital letter with no form of its own
- * falls back to its lowercase form (C becomes ᶜ), since that is closer to
- * what you meant than leaving it full size. Returns the result and the
- * letters and digits that had no form at all.
+ * Each style maps characters to their styled form.
  *
- * @param {string} text
- * @param {Map<string, string>} map
- * @param {{ lowercaseFallback: boolean, mustConvert: (char: string) => boolean }} options
+ * lowercaseFallback: a capital with no form of its own uses its lowercase
+ * form (C becomes ᶜ), which is closer to what you meant than leaving it
+ * full size.
+ *
+ * reportsUnchanged: which characters left as typed are worth listing.
+ */
+const STYLES = [
+    {
+        key: "superscript",
+        label: "Superscript",
+        map: charMap(
+            "0123456789+-=()abcdefghijklmnoprstuvwxyzABDEGHIJKLMNOPRTUVWαβγδεθιφχ",
+            "⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾ᵃᵇᶜᵈᵉᶠᵍʰⁱʲᵏˡᵐⁿᵒᵖʳˢᵗᵘᵛʷˣʸᶻᴬᴮᴰᴱᴳᴴᴵᴶᴷᴸᴹᴺᴼᴾᴿᵀᵁⱽᵂᵅᵝᵞᵟᵋᶿᶥᵠᵡ",
+        ),
+        lowercaseFallback: true,
+        reportsUnchanged: isLetterOrDigit,
+    },
+    {
+        key: "subscript",
+        label: "Subscript",
+        map: charMap(
+            "0123456789+-=()aehijklmnoprstuvxβγρφχ",
+            "₀₁₂₃₄₅₆₇₈₉₊₋₌₍₎ₐₑₕᵢⱼₖₗₘₙₒₚᵣₛₜᵤᵥₓᵦᵧᵨᵩᵪ",
+        ),
+        lowercaseFallback: true,
+        reportsUnchanged: isLetterOrDigit,
+    },
+    {
+        // Small caps keep capitals as capitals, so only lowercase letters
+        // map. There is no small capital X; a lowercase x already looks
+        // like one.
+        key: "small-caps",
+        label: "Small caps",
+        map: charMap("abcdefghijklmnoprstuvwxyz", "ᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴘʀꜱᴛᴜᴠᴡxʏᴢ"),
+        lowercaseFallback: false,
+        reportsUnchanged: isLowercaseLetter,
+    },
+];
+
+/**
+ * Transforms text into a style. Accented letters are split into letter and
+ * accent first, so é becomes ᵉ with the accent kept on top.
+ *
  * @returns {{ text: string, unchanged: string[] }}
  */
-function transform(text, map, { lowercaseFallback, mustConvert }) {
+function transform(text, { map, lowercaseFallback, reportsUnchanged }) {
     const unchanged = new Set();
     let result = "";
 
-    for (const char of text) {
+    for (const char of text.normalize("NFD")) {
         const converted =
             map.get(char) ??
             (lowercaseFallback ? map.get(char.toLowerCase()) : undefined);
@@ -60,80 +89,69 @@ function transform(text, map, { lowercaseFallback, mustConvert }) {
             continue;
         }
 
-        if (mustConvert(char)) {
+        if (reportsUnchanged(char)) {
             unchanged.add(char);
         }
         result += char;
     }
 
-    return { text: result, unchanged: [...unchanged] };
+    return { text: result.normalize("NFC"), unchanged: [...unchanged] };
 }
 
-const isLetterOrDigit = (char) => /[\p{L}\p{N}]/u.test(char);
-const isLowercaseLetter = (char) => /\p{Ll}/u.test(char);
-
-const STYLES = [
-    {
-        key: "superscript",
-        label: "Superscript",
-        apply: (text) =>
-            transform(text, SUPERSCRIPT, {
-                lowercaseFallback: true,
-                mustConvert: isLetterOrDigit,
-            }),
-    },
-    {
-        key: "subscript",
-        label: "Subscript",
-        apply: (text) =>
-            transform(text, SUBSCRIPT, {
-                lowercaseFallback: true,
-                mustConvert: isLetterOrDigit,
-            }),
-    },
-    {
-        key: "small-caps",
-        label: "Small caps",
-        apply: (text) =>
-            transform(text, SMALL_CAPS, {
-                lowercaseFallback: false,
-                mustConvert: isLowercaseLetter,
-            }),
-    },
-];
-
-const COPIED_LASTS_MILLISECONDS = 1500;
+const COPY_FEEDBACK_LASTS_MILLISECONDS = 1500;
 
 document.addEventListener("alpine:init", () => {
     window.Alpine.data("textTransformer", () => ({
         input: "",
         copiedKey: null,
         copyFailedKey: null,
+        status: "",
         resetTimer: null,
+
+        get hasText() {
+            return this.input.trim() !== "";
+        },
 
         get results() {
             return STYLES.map((style) => ({
                 key: style.key,
                 label: style.label,
-                ...style.apply(this.input),
+                ...transform(this.input, style),
             }));
         },
 
-        async copy(result) {
+        buttonLabel(result) {
+            if (this.copiedKey === result.key) {
+                return "Copied!";
+            }
+            if (this.copyFailedKey === result.key) {
+                return "Text selected";
+            }
+            return "Copy";
+        },
+
+        /**
+         * Copies a result. If the clipboard refuses, selects the result's
+         * text instead so a long-press copy works.
+         */
+        async copy(result, textElement) {
             try {
                 await navigator.clipboard.writeText(result.text);
                 this.copiedKey = result.key;
                 this.copyFailedKey = null;
+                this.status = `${result.label} copied`;
             } catch {
                 this.copyFailedKey = result.key;
                 this.copiedKey = null;
+                this.status = `Couldn't copy. ${result.label} text is selected instead.`;
+                window.getSelection().selectAllChildren(textElement);
             }
 
             clearTimeout(this.resetTimer);
             this.resetTimer = setTimeout(() => {
                 this.copiedKey = null;
                 this.copyFailedKey = null;
-            }, COPIED_LASTS_MILLISECONDS);
+            }, COPY_FEEDBACK_LASTS_MILLISECONDS);
         },
     }));
 });
