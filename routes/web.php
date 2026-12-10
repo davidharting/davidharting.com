@@ -61,6 +61,11 @@ Route::get('/media/log', function () {
 });
 Route::get('/media/{media}', [MediaController::class, 'show'])->name('media.show')->can('view', 'media')->whereNumber('media');
 
+Route::view('/tools/text', 'tools.text-transformer')->name('tools.text')->withHead(
+    title: 'Text transformer',
+    description: 'Turn text into Unicode superscript, subscript or small caps',
+);
+
 Route::redirect('/skills', 'https://github.com/davidharting/skills');
 Route::redirect('/dotfiles', 'https://github.com/davidharting/dotfiles');
 Route::redirect('/github', 'https://github.com/davidharting');

@@ -8,6 +8,7 @@ export default defineConfig({
                 "resources/css/app.css",
                 "resources/js/app.js",
                 "resources/js/markdown-editor-attachments.js",
+                "resources/js/text-transformer.js",
             ],
             refresh: true,
         }),
