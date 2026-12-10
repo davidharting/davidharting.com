@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\File;
 use Symfony\Component\Process\Process;
 use Tests\TestCase;
 
@@ -40,7 +41,7 @@ function writeInRepository(string $repository, string $path, string $contents): 
 }
 
 /**
- * Runs the comment lint from the given directory against the test repository's `main` branch.
+ * Runs the comment lint from the given directory against `$base` (default `main`) in the test repository.
  *
  * @return array{exitCode: int, output: string}
  */
@@ -60,7 +61,7 @@ function lintComments(string $directory, string $base = 'main'): array
 
 beforeEach(function () {
     /** @var TestCase $this */
-    $this->repository = sys_get_temp_dir().'/no-new-comments-'.bin2hex(random_bytes(6));
+    $this->repository = sys_get_temp_dir().'/lint-new-comments-'.bin2hex(random_bytes(6));
     mkdir($this->repository);
     gitInRepository($this->repository, ['init', '-q', '-b', 'main']);
 
@@ -81,7 +82,7 @@ beforeEach(function () {
 
 afterEach(function () {
     /** @var TestCase $this */
-    (new Process(['rm', '-rf', $this->repository]))->run();
+    File::deleteDirectory($this->repository);
 });
 
 test('passes when the branch adds code without comments', function () {
@@ -161,7 +162,7 @@ test('fails on a docblock with prose, even beside type tags', function () {
         ->and($lint['output'])->toContain('Added.php:3  /** * Adds the numbers.');
 });
 
-test('fails on prose after a type tag', function (string $docblock) {
+test('fails on a tag that carries prose', function (string $docblock) {
     /** @var TestCase $this */
     writeInRepository($this->repository, 'Added.php', "<?php\n\n{$docblock}\nfunction added(int \$age): int { return \$age; }\n");
 
@@ -270,7 +271,7 @@ test('finds files whose names are not ASCII', function () {
 
 test('checks the whole repository when run from a subdirectory', function () {
     /** @var TestCase $this */
-    writeInRepository($this->repository, 'app/Model.php', "<?php\n");
+    mkdir("{$this->repository}/app");
     writeInRepository($this->repository, 'Added.php', "<?php\n\n// Explain the number.\n");
 
     expect(lintComments("{$this->repository}/app")['output'])->toContain('Added.php:3  // Explain the number.');
