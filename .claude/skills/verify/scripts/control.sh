@@ -5,10 +5,11 @@
 #
 # Checks out the merge base with <ref> (default origin/main) detached, lays
 # this branch's tests/ over it, runs Pest on the given files, then returns to
-# the branch. A test that proves a claim goes red here and green on the branch.
+# the branch. A test that proves a behavior change goes red here and green on
+# the branch; a regression test stays green here.
 #
-# Exit status says whether the control did its job: 0 = red (assertions
-# failed on the base), 1 = green (the tests don't prove the change), 3 = errors
+# Exit status: 0 = red (assertions
+# failed on the base), 1 = green (expected for a regression claim; no proof of a change), 3 = errors
 # (at least one test threw before its assertions), 2 = usage or setup problem.
 #
 # This swaps the working tree in place rather than using a git worktree: a
@@ -79,7 +80,7 @@ set -e
 echo
 case $status in
     0)
-        echo "control: GREEN on the base. These tests pass without the change, so they don't prove it."
+        echo "control: GREEN on the base. Expected for a regression claim (prove it with mutation instead); for a change claim, these tests don't prove it."
         exit 1
         ;;
     1)
