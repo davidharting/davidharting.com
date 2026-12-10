@@ -1,7 +1,9 @@
 <?php
 
+/** The longest comment preview the report prints, in characters, ellipsis included. */
 const PREVIEW_LENGTH = 80;
 
+/** Matches the docblock tags that carry a type rather than prose, which a type-only docblock may hold. */
 const TYPE_TAG = '/^@(var|param|return|throws|use|extends|implements|mixin|method|property(-read|-write)?|template(-covariant|-contravariant)?|(phpstan|psalm)-[\\w-]+)\\b/';
 
 $base = 'origin/main';
@@ -14,6 +16,7 @@ foreach (array_slice($argv, 1) as $argument) {
     }
 }
 
+// git reports changed paths from the repository root, so a run from a subdirectory would miss every file.
 chdir(trim(git(['rev-parse', '--show-toplevel'])));
 $mergeBase = trim(git(['merge-base', $base, 'HEAD']));
 ['before' => $basePaths, 'after' => $currentPaths] = changedFiles($mergeBase);
@@ -46,6 +49,8 @@ echo "a smaller function, a named constant. Type-only docblocks (@var, @param, @
 exit(1);
 
 /**
+ * Runs git and returns its standard output, exiting the script with status 2 when git fails.
+ *
  * @param  list<string>  $arguments
  */
 function git(array $arguments): string
@@ -61,6 +66,10 @@ function git(array $arguments): string
 }
 
 /**
+ * Lists the PHP and Blade files the working tree changes since the merge base, untracked files included.
+ *
+ * `before` holds the paths to read at the merge base, `after` the paths to read from disk.
+ *
  * @return array{before: list<string>, after: list<string>}
  */
 function changedFiles(string $mergeBase): array
@@ -88,6 +97,10 @@ function changedFiles(string $mergeBase): array
 }
 
 /**
+ * Finds the comments in a file, skipping type-only docblocks.
+ *
+ * Blade views are matched by pattern for `{{-- --}}` and `<!-- -->`, since the PHP tokenizer sees neither.
+ *
  * @return list<array{line: int, text: string}>
  */
 function comments(string $path, string $source): array
@@ -112,6 +125,8 @@ function comments(string $path, string $source): array
 }
 
 /**
+ * Whether a token is a docblock whose every non-empty line is a type tag, which the lint allows.
+ *
  * @param  array{0: int, 1: string, 2: int}  $token
  */
 function isTypeOnlyDocblock(array $token): bool
@@ -126,6 +141,10 @@ function isTypeOnlyDocblock(array $token): bool
 }
 
 /**
+ * Returns the comments in `$after` with no match in `$before`, matching whitespace-normalized text across files.
+ *
+ * Each comment on the base matches at most once, so a moved comment passes but a duplicated one is reported.
+ *
  * @template TComment of array{line: int, text: string}
  *
  * @param  list<array{line: int, text: string}>  $before
@@ -149,11 +168,13 @@ function addedComments(array $before, array $after): array
     return $added;
 }
 
+/** Collapses whitespace so reindented or rewrapped comments compare equal. */
 function normalize(string $comment): string
 {
     return preg_replace('/\s+/', ' ', trim($comment));
 }
 
+/** Flattens a comment to one line, truncated to PREVIEW_LENGTH, for the report. */
 function preview(string $comment): string
 {
     $flat = normalize($comment);

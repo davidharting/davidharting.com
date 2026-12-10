@@ -4,6 +4,8 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Process\Process;
 
 /**
+ * Runs a command in the given directory and returns the finished process.
+ *
  * @param  list<string>  $command
  */
 function runInRepository(string $directory, array $command): Process
@@ -14,12 +16,14 @@ function runInRepository(string $directory, array $command): Process
     return $process;
 }
 
+/** Stages every change in the repository, untracked files included, and commits it. */
 function commitEverything(string $repository, string $message): void
 {
     runInRepository($repository, ['git', 'add', '-A']);
     runInRepository($repository, ['git', '-c', 'user.name=Test', '-c', 'user.email=test@example.com', 'commit', '-q', '-m', $message]);
 }
 
+/** Runs the comment lint from the given directory against the test repository's `main` branch. */
 function lintComments(string $directory): Process
 {
     return runInRepository($directory, [PHP_BINARY, dirname(__DIR__, 3).'/scripts/no-new-comments.php', '--base=main']);
