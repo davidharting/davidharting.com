@@ -1,5 +1,7 @@
 <?php
 
+const PREVIEW_LENGTH = 80;
+
 const TYPE_TAG = '/^@(var|param|return|throws|use|extends|implements|mixin|method|property(-read|-write)?|template(-covariant|-contravariant)?|(phpstan|psalm)-[\\w-]+)\\b/';
 
 $base = 'origin/main';
@@ -66,13 +68,13 @@ function changedFiles(string $mergeBase): array
     $before = [];
     $after = [];
     foreach (array_filter(explode("\n", git(['diff', '--name-status', '-M', $mergeBase]))) as $line) {
-        $fields = explode("\t", $line);
-        match ($fields[0][0]) {
-            'A' => $after[] = $fields[1],
-            'D' => $before[] = $fields[1],
-            'R' => [$before[] = $fields[1], $after[] = $fields[2]],
-            'C' => $after[] = $fields[2],
-            default => [$before[] = $fields[1], $after[] = $fields[1]],
+        [$status, $path, $renamedOrCopiedTo] = array_pad(explode("\t", $line), 3, null);
+        match ($status[0]) {
+            'A' => $after[] = $path,
+            'D' => $before[] = $path,
+            'R' => [$before[] = $path, $after[] = $renamedOrCopiedTo],
+            'C' => $after[] = $renamedOrCopiedTo,
+            default => [$before[] = $path, $after[] = $path],
         };
     }
     array_push($after, ...array_filter(explode("\n", git(['ls-files', '--others', '--exclude-standard']))));
@@ -132,13 +134,13 @@ function isTypeOnlyDocblock(array $token): bool
  */
 function addedComments(array $before, array $after): array
 {
-    $remaining = array_count_values(array_map(fn (array $comment): string => normalize($comment['text']), $before));
+    $unmatchedOnBase = array_count_values(array_map(fn (array $comment): string => normalize($comment['text']), $before));
 
     $added = [];
     foreach ($after as $comment) {
         $key = normalize($comment['text']);
-        if (($remaining[$key] ?? 0) > 0) {
-            $remaining[$key]--;
+        if (($unmatchedOnBase[$key] ?? 0) > 0) {
+            $unmatchedOnBase[$key]--;
         } else {
             $added[] = $comment;
         }
@@ -156,5 +158,5 @@ function preview(string $comment): string
 {
     $flat = normalize($comment);
 
-    return strlen($flat) > 80 ? substr($flat, 0, 77).'...' : $flat;
+    return strlen($flat) > PREVIEW_LENGTH ? substr($flat, 0, PREVIEW_LENGTH - strlen('...')).'...' : $flat;
 }
