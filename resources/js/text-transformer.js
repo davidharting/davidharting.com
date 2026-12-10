@@ -102,7 +102,12 @@ const COPY_FEEDBACK_LASTS_MILLISECONDS = 1500;
 
 document.addEventListener("alpine:init", () => {
     window.Alpine.data("textTransformer", () => ({
-        input: "",
+        // Kept in sessionStorage, so it survives a reload or coming back to
+        // the tab but never leaves the browser (no URL, history or
+        // referrer) and is gone when the tab closes. Clear wipes it sooner.
+        input: window.Alpine.$persist("")
+            .as("text-transformer-input")
+            .using(sessionStorage),
         // The last copy, as { key, copied }, until its feedback times out.
         lastCopy: null,
         status: "",
@@ -118,6 +123,11 @@ document.addEventListener("alpine:init", () => {
                 label: style.label,
                 ...transform(this.input, style),
             }));
+        },
+
+        clear() {
+            this.input = "";
+            this.$refs.input.focus();
         },
 
         buttonLabel(result) {

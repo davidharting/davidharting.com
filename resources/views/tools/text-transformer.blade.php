@@ -5,6 +5,7 @@
         <fieldset class="fieldset">
             <legend class="fieldset-legend">Your text</legend>
             <textarea
+                x-ref="input"
                 x-model="input"
                 class="textarea h-20 w-full text-base"
                 aria-label="Your text"
@@ -15,6 +16,14 @@
                 spellcheck="false"
                 autofocus
             ></textarea>
+            <button
+                type="button"
+                class="btn btn-ghost btn-sm justify-self-end"
+                :disabled="input === ''"
+                x-on:click="clear()"
+            >
+                Clear
+            </button>
         </fieldset>
 
         <p class="sr-only" aria-live="polite" x-text="status"></p>
