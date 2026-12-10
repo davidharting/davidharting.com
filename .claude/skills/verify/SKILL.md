@@ -63,7 +63,7 @@ Verified at <short sha>.
 ```
 
 - Keep long output in `<details>` blocks, trimmed to the lines that show the result.
-- Screenshots and videos can't be uploaded to a PR through the API. Put them in a Claude Doc titled "Evidence: <PR title>" when the Docs tools are available, and link it from the Evidence section; in a project thread, also attach them to your message from `/mnt/project-files/<topic>/`. Without either, say where they are and lean on the preview URL.
+- Screenshots and videos can't be uploaded to a PR through the API. Put them in a Claude Doc titled "Evidence: <PR title>" when the Docs tools are available (an image goes in by uploading it to the doc's artifact, recording it as a blob, then embedding `![alt](blob/<id>)`; the upload refuses files under `/tmp`, so save shots elsewhere), and link it from the Evidence section; in a project thread, also attach them to your message from `/mnt/project-files/<topic>/`. Without either, say where they are and lean on the preview URL.
 - When the evidence outgrows a readable PR description (many claims, many images), move it to a PR comment or the Claude Doc and leave the claim table and a link in the description.
 - Re-run and refresh the evidence when later commits change a claimed behavior, and update the sha.
 
