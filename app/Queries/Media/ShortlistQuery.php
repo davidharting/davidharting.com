@@ -3,6 +3,7 @@
 namespace App\Queries\Media;
 
 use App\Enum\MediaEventTypeName;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -23,19 +24,22 @@ class ShortlistQuery
                 'media.note as note'
             )
             ->whereNotNull('media.shortlisted_at')
-            ->whereNotExists(function ($subQuery) {
-                $subQuery->select(DB::raw(1))
-                    ->from('media_events')
-                    ->join('media_event_types', 'media_events.media_event_type_id', '=', 'media_event_types.id')
-                    ->whereColumn('media_events.media_id', 'media.id')
-                    ->whereIn('media_event_types.name', [
-                        MediaEventTypeName::STARTED,
-                        MediaEventTypeName::FINISHED,
-                        MediaEventTypeName::ABANDONED,
-                    ]);
-            })
+            ->whereNotExists($this->startedFinishedOrAbandonedEvents(...))
             ->orderBy('media.shortlisted_at', 'desc')
             ->orderBy('media.id', 'desc')
             ->get();
+    }
+
+    private function startedFinishedOrAbandonedEvents(Builder $subQuery): void
+    {
+        $subQuery->select(DB::raw(1))
+            ->from('media_events')
+            ->join('media_event_types', 'media_events.media_event_type_id', '=', 'media_event_types.id')
+            ->whereColumn('media_events.media_id', 'media.id')
+            ->whereIn('media_event_types.name', [
+                MediaEventTypeName::STARTED,
+                MediaEventTypeName::FINISHED,
+                MediaEventTypeName::ABANDONED,
+            ]);
     }
 }
