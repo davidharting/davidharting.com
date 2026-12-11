@@ -245,3 +245,48 @@ describe('with data', function () {
             ->assertRedirect('/media?year=2022&type=book');
     });
 });
+
+describe('Shortlist', function () {
+    test('lists shortlisted backlog items, most recently shortlisted first', function () {
+        /** @var TestCase $this */
+        Media::factory()->book()->for(Creator::factory(['name' => 'Author One']))
+            ->create(['title' => 'Older Pick', 'shortlisted_at' => Carbon::parse('2026-11-02')]);
+        Media::factory()->movie()->for(Creator::factory(['name' => 'Director One']))
+            ->create(['title' => 'Newer Pick', 'shortlisted_at' => Carbon::parse('2026-12-01')]);
+        Media::factory()->book()->create(['title' => 'Plain Backlog Book']);
+
+        $this->get('/media?list=shortlist')
+            ->assertStatus(200)
+            ->assertSeeTextInOrder([
+                '2026 December 01',
+                'Newer Pick',
+                'Director One',
+                '2026 November 02',
+                'Older Pick',
+                'Author One',
+            ])
+            ->assertDontSeeText('Plain Backlog Book');
+    });
+
+    test('drops an item once it has been started', function () {
+        /** @var TestCase $this */
+        Media::factory()->shortlisted()
+            ->has(MediaEvent::factory()->started(), 'events')
+            ->create(['title' => 'Started Pick']);
+
+        $this->get('/media?list=shortlist')
+            ->assertStatus(200)
+            ->assertSeeText('No items')
+            ->assertDontSeeText('Started Pick');
+    });
+
+    test('is offered in the list picker and ignores the year and type filters', function () {
+        /** @var TestCase $this */
+        Media::factory()->book()->shortlisted()->create(['title' => 'Shortlisted Book']);
+
+        $this->get('/media?list=shortlist&type=movie&year=1999')
+            ->assertStatus(200)
+            ->assertSee('<option value="shortlist" selected', false)
+            ->assertSeeText('Shortlisted Book');
+    });
+});

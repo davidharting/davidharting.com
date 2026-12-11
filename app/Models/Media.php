@@ -13,9 +13,31 @@ class Media extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['year', 'title', 'note', 'media_type_id', 'creator_id', 'created_at', 'updated_at'];
+    protected $fillable = ['year', 'title', 'note', 'media_type_id', 'creator_id', 'shortlisted_at', 'created_at', 'updated_at'];
 
     // TODO: Add enum and cast for MediaType
+
+    protected function casts(): array
+    {
+        return [
+            'shortlisted_at' => 'datetime',
+        ];
+    }
+
+    public function isShortlisted(): bool
+    {
+        return $this->shortlisted_at !== null;
+    }
+
+    public function shortlist(): void
+    {
+        $this->update(['shortlisted_at' => $this->shortlisted_at ?? now()]);
+    }
+
+    public function unshortlist(): void
+    {
+        $this->update(['shortlisted_at' => null]);
+    }
 
     public function mediaType(): BelongsTo
     {

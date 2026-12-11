@@ -10,6 +10,7 @@ use App\Filament\Resources\Media\Pages\ViewMedia;
 use App\Filament\Resources\Media\RelationManagers\EventsRelationManager;
 use App\Models\Media;
 use BackedEnum;
+use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -20,7 +21,10 @@ use Filament\Forms\Components\TextInput;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use UnitEnum;
 
@@ -97,11 +101,21 @@ class MediaResource extends Resource
                     ->sortable(),
                 TextColumn::make('title')
                     ->searchable(),
+                IconColumn::make('shortlisted_at')
+                    ->label('Shortlisted')
+                    ->state(fn (Media $record): bool => $record->isShortlisted())
+                    ->boolean()
+                    ->trueIcon(Heroicon::Star)
+                    ->falseIcon(false)
+                    ->sortable(),
             ])
             ->filters([
-                //
+                TernaryFilter::make('shortlisted_at')
+                    ->label('Shortlisted')
+                    ->nullable(),
             ])
             ->recordActions([
+                static::shortlistAction(),
                 ViewAction::make(),
                 EditAction::make(),
             ])
@@ -110,6 +124,15 @@ class MediaResource extends Resource
                     DeleteBulkAction::make(),
                 ]),
             ]);
+    }
+
+    public static function shortlistAction(): Action
+    {
+        return Action::make('toggleShortlist')
+            ->label(fn (Media $record): string => $record->isShortlisted() ? 'Unshortlist' : 'Shortlist')
+            ->icon(fn (Media $record): Heroicon => $record->isShortlisted() ? Heroicon::OutlinedStar : Heroicon::Star)
+            ->authorize(fn (Media $record): bool => auth()->user()?->can('update', $record) ?? false)
+            ->action(fn (Media $record) => $record->isShortlisted() ? $record->unshortlist() : $record->shortlist());
     }
 
     public static function getRelations(): array

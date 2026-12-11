@@ -7,6 +7,7 @@
         <select name="list" class="select select-sm select-ghost max-w-32" onchange="this.form.submit()">
             <option value="finished" @selected($list === 'finished')>Finished</option>
             <option value="in-progress" @selected($list === 'in-progress')>In Progress</option>
+            <option value="shortlist" @selected($list === 'shortlist')>Shortlist</option>
             <option value="backlog" @selected($list === 'backlog')>Backlog</option>
         </select>
 

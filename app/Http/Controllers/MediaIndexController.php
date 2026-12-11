@@ -7,6 +7,7 @@ use App\Models\Media;
 use App\Queries\Media\BacklogQuery;
 use App\Queries\Media\InProgressQuery;
 use App\Queries\Media\LogbookQuery;
+use App\Queries\Media\ShortlistQuery;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -21,7 +22,7 @@ class MediaIndexController extends Controller
         $year = $request->input('year') ?? '';
         $type = $request->input('type') ?? '';
 
-        $validLists = ['finished', 'backlog', 'in-progress'];
+        $validLists = ['finished', 'shortlist', 'backlog', 'in-progress'];
         $listIsInvalid = ! in_array($list, $validLists);
 
         // Redirect to clean URL if list is invalid or there are empty query params
@@ -35,7 +36,7 @@ class MediaIndexController extends Controller
             return redirect()->route('media.index', $params);
         }
 
-        $disableFilters = $list === 'in-progress';
+        $disableFilters = in_array($list, ['in-progress', 'shortlist']);
 
         return view('media.index', [
             'items' => $this->query($list, $year, $type),
@@ -76,6 +77,7 @@ class MediaIndexController extends Controller
         return match ($list) {
             'backlog' => (new BacklogQuery($this->getYear($year), $this->getType($type)))->execute(),
             'in-progress' => (new InProgressQuery)->execute(),
+            'shortlist' => (new ShortlistQuery)->execute(),
             default => (new LogbookQuery($this->getYear($year), $this->getType($type)))->execute(),
         };
     }

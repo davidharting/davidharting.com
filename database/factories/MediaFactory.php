@@ -70,4 +70,11 @@ class MediaFactory extends Factory
             'media_type_id' => MediaType::where('name', MediaTypeName::TvShow)->first()->id,
         ]);
     }
+
+    public function shortlisted(): MediaFactory
+    {
+        return $this->state([
+            'shortlisted_at' => now(),
+        ]);
+    }
 }
