@@ -71,6 +71,9 @@ class MediaFactory extends Factory
         ]);
     }
 
+    /**
+     * An item shortlisted now.
+     */
     public function shortlisted(): MediaFactory
     {
         return $this->state([

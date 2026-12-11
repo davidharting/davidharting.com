@@ -16,6 +16,10 @@ use Illuminate\View\View;
 
 class MediaIndexController extends Controller
 {
+    /**
+     * Renders the public media page for the requested list.
+     * Redirects to a clean URL when the list is unknown or a filter is empty.
+     */
     public function __invoke(Request $request): View|RedirectResponse
     {
         $list = $request->input('list') ?? 'finished';

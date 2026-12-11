@@ -7,8 +7,14 @@ use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
+/**
+ * The backlog items David has flagged to consume next: shortlisted, and not yet started, finished or abandoned.
+ */
 class ShortlistQuery
 {
+    /**
+     * Rows in the media index's list shape, dated by when each item was shortlisted, newest first.
+     */
     public function execute(): Collection
     {
         return DB::table('media')

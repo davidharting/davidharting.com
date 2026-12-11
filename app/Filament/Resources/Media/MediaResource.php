@@ -80,6 +80,9 @@ class MediaResource extends Resource
             ]);
     }
 
+    /**
+     * The admin media table, with a shortlist star column, a shortlisted filter and a shortlist toggle per row.
+     */
     public static function table(Table $table): Table
     {
         return $table
@@ -126,6 +129,9 @@ class MediaResource extends Resource
             ]);
     }
 
+    /**
+     * Toggles a media item on or off the shortlist; shared by the table rows and the view page header.
+     */
     public static function shortlistAction(): Action
     {
         return Action::make('toggleShortlist')

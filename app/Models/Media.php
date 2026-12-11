@@ -24,16 +24,25 @@ class Media extends Model
         ];
     }
 
+    /**
+     * Whether the item is flagged to consume next, whatever its progress since.
+     */
     public function isShortlisted(): bool
     {
         return $this->shortlisted_at !== null;
     }
 
+    /**
+     * Flags the item to consume next and saves it; an item already shortlisted keeps its original date.
+     */
     public function shortlist(): void
     {
         $this->update(['shortlisted_at' => $this->shortlisted_at ?? now()]);
     }
 
+    /**
+     * Takes the item off the shortlist and saves it.
+     */
     public function unshortlist(): void
     {
         $this->update(['shortlisted_at' => null]);
