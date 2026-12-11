@@ -75,6 +75,10 @@ class MediaResource extends Resource
                 TextEntry::make('creator.name')
                     ->label('Creator')
                     ->url(fn ($record) => $record->creator ? CreatorResource::getUrl('view', ['record' => $record->creator]) : null),
+                TextEntry::make('shortlisted_at')
+                    ->label('Shortlisted')
+                    ->date()
+                    ->placeholder('Not shortlisted'),
                 TextEntry::make('note')
                     ->columnSpanFull(),
             ]);
@@ -109,8 +113,7 @@ class MediaResource extends Resource
                     ->state(fn (Media $record): bool => $record->isShortlisted())
                     ->boolean()
                     ->trueIcon(Heroicon::Star)
-                    ->falseIcon(false)
-                    ->sortable(),
+                    ->falseIcon(false),
             ])
             ->filters([
                 TernaryFilter::make('shortlisted_at')
@@ -118,7 +121,9 @@ class MediaResource extends Resource
                     ->nullable(),
             ])
             ->recordActions([
-                static::shortlistAction(),
+                static::shortlistAction()
+                    ->iconButton()
+                    ->tooltip(fn (Media $record): string => static::shortlistActionLabel($record)),
                 ViewAction::make(),
                 EditAction::make(),
             ])
@@ -135,10 +140,20 @@ class MediaResource extends Resource
     public static function shortlistAction(): Action
     {
         return Action::make('toggleShortlist')
-            ->label(fn (Media $record): string => $record->isShortlisted() ? 'Unshortlist' : 'Shortlist')
-            ->icon(fn (Media $record): Heroicon => $record->isShortlisted() ? Heroicon::OutlinedStar : Heroicon::Star)
-            ->authorize(fn (Media $record): bool => auth()->user()?->can('update', $record) ?? false)
-            ->action(fn (Media $record) => $record->isShortlisted() ? $record->unshortlist() : $record->shortlist());
+            ->label(fn (Media $record): string => static::shortlistActionLabel($record))
+            ->icon(fn (Media $record): Heroicon => $record->isShortlisted() ? Heroicon::Star : Heroicon::OutlinedStar)
+            ->color(fn (Media $record): string => $record->isShortlisted() ? 'warning' : 'gray')
+            ->authorize('update')
+            ->successNotificationTitle(fn (Media $record): string => $record->isShortlisted() ? 'Added to shortlist' : 'Removed from shortlist')
+            ->action(function (Media $record, Action $action): void {
+                $record->isShortlisted() ? $record->unshortlist() : $record->shortlist();
+                $action->success();
+            });
+    }
+
+    private static function shortlistActionLabel(Media $record): string
+    {
+        return $record->isShortlisted() ? 'Remove from shortlist' : 'Add to shortlist';
     }
 
     public static function getRelations(): array

@@ -6,23 +6,33 @@ use App\Queries\Media\ShortlistQuery;
 use Illuminate\Support\Carbon;
 use Tests\TestCase;
 
-test('returns shortlisted items that are still in the backlog', function () {
+test('leaves out items that are not shortlisted', function () {
     /** @var TestCase $this */
-    $commentedPick = Media::factory()->shortlisted()
-        ->has(MediaEvent::factory()->comment('Heard good things'), 'events')
-        ->create(['title' => 'Commented Pick']);
+    $shortlisted = Media::factory()->shortlisted()->create();
+    Media::factory()->create();
 
-    Media::factory()->create(['title' => 'Not Shortlisted']);
-    foreach (['started', 'finished', 'abandoned'] as $state) {
-        Media::factory()->shortlisted()
-            ->has(MediaEvent::factory()->{$state}(), 'events')
-            ->create(['title' => "{$state} pick"]);
-    }
-
-    expect((new ShortlistQuery)->execute()->pluck('id')->all())->toBe([$commentedPick->id]);
+    expect((new ShortlistQuery)->execute()->pluck('id')->all())->toBe([$shortlisted->id]);
 });
 
-test('orders by when each item was shortlisted, newest first', function () {
+test('leaves out shortlisted items once they are underway or done', function (string $eventState) {
+    /** @var TestCase $this */
+    Media::factory()->shortlisted()
+        ->has(MediaEvent::factory()->{$eventState}(), 'events')
+        ->create();
+
+    expect((new ShortlistQuery)->execute())->toBeEmpty();
+})->with(['started', 'finished', 'abandoned']);
+
+test('keeps a shortlisted item that only has comments', function () {
+    /** @var TestCase $this */
+    $commented = Media::factory()->shortlisted()
+        ->has(MediaEvent::factory()->comment('Heard good things'), 'events')
+        ->create();
+
+    expect((new ShortlistQuery)->execute()->pluck('id')->all())->toBe([$commented->id]);
+});
+
+test('orders newest shortlisted first and dates each row by when it was shortlisted', function () {
     /** @var TestCase $this */
     $older = Media::factory()->create(['shortlisted_at' => Carbon::parse('2026-01-01')]);
     $newer = Media::factory()->create(['shortlisted_at' => Carbon::parse('2026-06-01')]);

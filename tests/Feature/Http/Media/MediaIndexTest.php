@@ -280,14 +280,32 @@ describe('Shortlist', function () {
             ->assertDontSeeText('Started Pick');
     });
 
-    test('is offered in the list picker and greys out the year and type filters', function () {
+    test('ignores and greys out the year and type filters', function () {
         /** @var TestCase $this */
         Media::factory()->book()->shortlisted()->create(['title' => 'Shortlisted Book']);
+        $filtersThatWouldExcludeTheBook = '&type=movie&year=1999';
 
-        $this->get('/media?list=shortlist&type=movie&year=1999')
+        $this->get('/media?list=shortlist'.$filtersThatWouldExcludeTheBook)
             ->assertStatus(200)
             ->assertSee('<option value="shortlist" selected', false)
             ->assertSeeInOrder(['name="year"', 'disabled', 'name="type"', 'disabled'], false)
             ->assertSeeText('Shortlisted Book');
+    });
+
+    test('hides remarks from visitors who are not admins', function () {
+        /** @var TestCase $this */
+        Media::factory()->shortlisted()->create(['title' => 'Remarked Pick', 'note' => 'Private remark']);
+
+        $this->get('/media?list=shortlist')
+            ->assertSeeText('Remarked Pick')
+            ->assertDontSeeText('Private remark');
+
+        $this->actingAs(User::factory(['is_admin' => false])->create())
+            ->get('/media?list=shortlist')
+            ->assertDontSeeText('Private remark');
+
+        $this->actingAs(User::factory()->admin()->create())
+            ->get('/media?list=shortlist')
+            ->assertSeeText('Private remark');
     });
 });

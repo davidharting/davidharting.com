@@ -40,7 +40,7 @@ class MediaIndexController extends Controller
             return redirect()->route('media.index', $params);
         }
 
-        $disableFilters = in_array($list, ['in-progress', 'shortlist']);
+        $disableFilters = in_array($list, ['in-progress', 'shortlist'], true);
 
         return view('media.index', [
             'items' => $this->query($list, $year, $type),
