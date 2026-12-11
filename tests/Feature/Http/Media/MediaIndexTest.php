@@ -280,13 +280,14 @@ describe('Shortlist', function () {
             ->assertDontSeeText('Started Pick');
     });
 
-    test('is offered in the list picker and ignores the year and type filters', function () {
+    test('is offered in the list picker and greys out the year and type filters', function () {
         /** @var TestCase $this */
         Media::factory()->book()->shortlisted()->create(['title' => 'Shortlisted Book']);
 
         $this->get('/media?list=shortlist&type=movie&year=1999')
             ->assertStatus(200)
             ->assertSee('<option value="shortlist" selected', false)
+            ->assertSeeInOrder(['name="year"', 'disabled', 'name="type"', 'disabled'], false)
             ->assertSeeText('Shortlisted Book');
     });
 });
