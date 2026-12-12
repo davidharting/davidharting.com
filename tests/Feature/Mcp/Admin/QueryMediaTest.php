@@ -199,6 +199,22 @@ describe('handle()', function () {
         );
     });
 
+    test('filters to the shortlist and says when each item was shortlisted', function () {
+        /** @var TestCase $this */
+        Media::factory()->book()->create(['title' => 'Shortlisted Book', 'shortlisted_at' => Carbon::create(2026, 12, 1)]);
+        Media::factory()->book()->create(['title' => 'Other Book']);
+
+        $response = AdminServer::actingAs(User::factory()->admin()->create())
+            ->tool(QueryMedia::class, ['shortlisted' => true]);
+
+        $response->assertStructuredContent(function ($json) {
+            $json->where('total', 1)
+                ->where('results.0.title', 'Shortlisted Book')
+                ->where('results.0.shortlisted_at', '2026-12-01T00:00:00+00:00')
+                ->etc();
+        });
+    });
+
     test('rejects an additional field it does not offer', function () {
         /** @var TestCase $this */
         // The enum is what keeps this from becoming a way to name arbitrary
