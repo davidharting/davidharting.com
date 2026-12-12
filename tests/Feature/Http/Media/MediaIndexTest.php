@@ -246,8 +246,21 @@ describe('with data', function () {
     });
 });
 
-describe('Shortlist', function () {
-    test('lists shortlisted backlog items, most recently shortlisted first', function () {
+describe('Shortlist toggle', function () {
+    test('appears only on the backlog list', function (string $url, bool $shown) {
+        /** @var TestCase $this */
+        $response = $this->get($url)->assertStatus(200);
+
+        $shown
+            ? $response->assertSee('name="shortlisted"', false)
+            : $response->assertDontSee('name="shortlisted"', false);
+    })->with([
+        'backlog' => ['/media?list=backlog', true],
+        'finished' => ['/media', false],
+        'in progress' => ['/media?list=in-progress', false],
+    ]);
+
+    test('narrows the backlog to shortlisted items, most recently shortlisted first', function () {
         /** @var TestCase $this */
         Media::factory()->book()->for(Creator::factory(['name' => 'Author One']))
             ->create(['title' => 'Older Pick', 'shortlisted_at' => Carbon::parse('2026-11-02')]);
@@ -255,8 +268,9 @@ describe('Shortlist', function () {
             ->create(['title' => 'Newer Pick', 'shortlisted_at' => Carbon::parse('2026-12-01')]);
         Media::factory()->book()->create(['title' => 'Plain Backlog Book']);
 
-        $this->get('/media?list=shortlist')
+        $this->get('/media?list=backlog&shortlisted=1')
             ->assertStatus(200)
+            ->assertSeeInOrder(['name="shortlisted"', 'checked'], false)
             ->assertSeeTextInOrder([
                 '2026 December 01',
                 'Newer Pick',
@@ -268,44 +282,41 @@ describe('Shortlist', function () {
             ->assertDontSeeText('Plain Backlog Book');
     });
 
-    test('drops an item once it has been started', function () {
+    test('is off by default, showing the whole backlog', function () {
         /** @var TestCase $this */
-        Media::factory()->shortlisted()
-            ->has(MediaEvent::factory()->started(), 'events')
-            ->create(['title' => 'Started Pick']);
+        Media::factory()->shortlisted()->create(['title' => 'Shortlisted Pick']);
+        Media::factory()->create(['title' => 'Plain Backlog Item']);
 
-        $this->get('/media?list=shortlist')
-            ->assertStatus(200)
-            ->assertSeeText('No items')
-            ->assertDontSeeText('Started Pick');
+        $this->get('/media?list=backlog')
+            ->assertSeeText('Shortlisted Pick')
+            ->assertSeeText('Plain Backlog Item')
+            ->assertDontSee('checked', false);
     });
 
-    test('ignores and greys out the year and type filters', function () {
+    test('combines with the type filter', function () {
         /** @var TestCase $this */
         Media::factory()->book()->shortlisted()->create(['title' => 'Shortlisted Book']);
-        $filtersThatWouldExcludeTheBook = '&type=movie&year=1999';
+        Media::factory()->movie()->shortlisted()->create(['title' => 'Shortlisted Movie']);
 
-        $this->get('/media?list=shortlist'.$filtersThatWouldExcludeTheBook)
-            ->assertStatus(200)
-            ->assertSee('<option value="shortlist" selected', false)
-            ->assertSeeInOrder(['name="year"', 'disabled', 'name="type"', 'disabled'], false)
-            ->assertSeeText('Shortlisted Book');
+        $this->get('/media?list=backlog&shortlisted=1&type=book')
+            ->assertSeeText('Shortlisted Book')
+            ->assertDontSeeText('Shortlisted Movie');
     });
 
     test('hides remarks from visitors who are not admins', function () {
         /** @var TestCase $this */
         Media::factory()->shortlisted()->create(['title' => 'Remarked Pick', 'note' => 'Private remark']);
 
-        $this->get('/media?list=shortlist')
+        $this->get('/media?list=backlog&shortlisted=1')
             ->assertSeeText('Remarked Pick')
             ->assertDontSeeText('Private remark');
 
         $this->actingAs(User::factory(['is_admin' => false])->create())
-            ->get('/media?list=shortlist')
+            ->get('/media?list=backlog&shortlisted=1')
             ->assertDontSeeText('Private remark');
 
         $this->actingAs(User::factory()->admin()->create())
-            ->get('/media?list=shortlist')
+            ->get('/media?list=backlog&shortlisted=1')
             ->assertSeeText('Private remark');
     });
 });

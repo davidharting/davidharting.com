@@ -78,3 +78,32 @@ test('backlog query ignores comment events', function () {
     expect($result->pluck('title')->toArray())->toContain('Book No Events');
     expect($result->pluck('title')->toArray())->not->toContain('Started Book');
 });
+
+describe('shortlisted only', function () {
+    test('leaves out items that are not shortlisted', function () {
+        /** @var TestCase $this */
+        $shortlisted = Media::factory()->shortlisted()->create();
+        Media::factory()->create();
+
+        expect((new BacklogQuery(shortlistedOnly: true))->execute()->pluck('id')->all())->toBe([$shortlisted->id]);
+    });
+
+    test('leaves out shortlisted items that are underway or done', function (string $eventState) {
+        /** @var TestCase $this */
+        $media = Media::factory()->create(['shortlisted_at' => now()]);
+        MediaEvent::factory()->{$eventState}()->for($media)->createQuietly();
+
+        expect((new BacklogQuery(shortlistedOnly: true))->execute())->toBeEmpty();
+    })->with(['started', 'finished', 'abandoned']);
+
+    test('orders newest shortlisted first and dates each row by when it was shortlisted', function () {
+        /** @var TestCase $this */
+        $older = Media::factory()->create(['shortlisted_at' => Carbon::parse('2026-01-01'), 'created_at' => Carbon::parse('2025-06-01')]);
+        $newer = Media::factory()->create(['shortlisted_at' => Carbon::parse('2026-06-01'), 'created_at' => Carbon::parse('2025-01-01')]);
+
+        $result = (new BacklogQuery(shortlistedOnly: true))->execute();
+
+        expect($result->pluck('id')->all())->toBe([$newer->id, $older->id]);
+        expect($result->first()->formatted_date)->toBe('2026 June 01');
+    });
+});

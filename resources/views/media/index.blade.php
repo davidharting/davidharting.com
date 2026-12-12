@@ -3,11 +3,10 @@
 <x-layout.app>
     <x-type.page-title>Media Log</x-type.page-title>
 
-    <form class="m-2 flex flex-row space-x-2" method="GET" action="{{ route("media.index") }}">
+    <form class="m-2 flex flex-row flex-wrap items-center gap-2" method="GET" action="{{ route("media.index") }}">
         <select name="list" class="select select-sm select-ghost max-w-32" onchange="this.form.submit()">
             <option value="finished" @selected($list === 'finished')>Finished</option>
             <option value="in-progress" @selected($list === 'in-progress')>In Progress</option>
-            <option value="shortlist" @selected($list === 'shortlist')>Shortlist</option>
             <option value="backlog" @selected($list === 'backlog')>Backlog</option>
         </select>
 
@@ -36,6 +35,20 @@
                 </option>
             @endforeach
         </select>
+
+        @if ($list === 'backlog')
+            <label class="label gap-2 text-sm">
+                <input
+                    type="checkbox"
+                    name="shortlisted"
+                    value="1"
+                    class="toggle toggle-sm"
+                    @checked($shortlistedOnly)
+                    onchange="this.form.submit()"
+                />
+                Shortlist
+            </label>
+        @endif
 
         @if ($disableFilters)
             <input type="hidden" name="year" value="{{ $year }}" />
