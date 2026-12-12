@@ -13,6 +13,7 @@ class ViewMedia extends ViewRecord
     protected function getHeaderActions(): array
     {
         return [
+            MediaResource::shortlistAction(),
             EditAction::make(),
         ];
     }

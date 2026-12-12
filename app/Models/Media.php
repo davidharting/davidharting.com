@@ -13,9 +13,40 @@ class Media extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['year', 'title', 'note', 'media_type_id', 'creator_id', 'created_at', 'updated_at'];
+    protected $fillable = ['year', 'title', 'note', 'media_type_id', 'creator_id', 'shortlisted_at', 'created_at', 'updated_at'];
 
     // TODO: Add enum and cast for MediaType
+
+    protected function casts(): array
+    {
+        return [
+            'shortlisted_at' => 'datetime',
+        ];
+    }
+
+    /**
+     * Whether the item is flagged to consume next. Starting, finishing or abandoning it clears the flag.
+     */
+    public function isShortlisted(): bool
+    {
+        return $this->shortlisted_at !== null;
+    }
+
+    /**
+     * Flags the item to consume next and saves it; an item already shortlisted keeps its original date.
+     */
+    public function shortlist(): void
+    {
+        $this->update(['shortlisted_at' => $this->shortlisted_at ?? now()]);
+    }
+
+    /**
+     * Takes the item off the shortlist and saves it.
+     */
+    public function unshortlist(): void
+    {
+        $this->update(['shortlisted_at' => null]);
+    }
 
     public function mediaType(): BelongsTo
     {

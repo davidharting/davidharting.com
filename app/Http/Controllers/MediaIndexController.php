@@ -15,11 +15,16 @@ use Illuminate\View\View;
 
 class MediaIndexController extends Controller
 {
+    /**
+     * Renders the public media page for the requested list.
+     * Redirects to a clean URL when the list is unknown or a filter is empty.
+     */
     public function __invoke(Request $request): View|RedirectResponse
     {
         $list = $request->input('list') ?? 'finished';
         $year = $request->input('year') ?? '';
         $type = $request->input('type') ?? '';
+        $shortlistedOnly = $list === 'backlog' && $request->boolean('shortlisted');
 
         $validLists = ['finished', 'backlog', 'in-progress'];
         $listIsInvalid = ! in_array($list, $validLists);
@@ -27,7 +32,7 @@ class MediaIndexController extends Controller
         // Redirect to clean URL if list is invalid or there are empty query params
         if ($listIsInvalid || ($request->has('year') && $year === '') || ($request->has('type') && $type === '')) {
             $cleanList = $listIsInvalid ? 'finished' : $list;
-            $params = array_filter(['list' => $cleanList, 'year' => $year, 'type' => $type]);
+            $params = array_filter(['list' => $cleanList, 'year' => $year, 'type' => $type, 'shortlisted' => $shortlistedOnly ? '1' : '']);
             if ($cleanList === 'finished') {
                 unset($params['list']);
             }
@@ -38,12 +43,13 @@ class MediaIndexController extends Controller
         $disableFilters = $list === 'in-progress';
 
         return view('media.index', [
-            'items' => $this->query($list, $year, $type),
+            'items' => $this->query($list, $year, $type, $shortlistedOnly),
             'years' => $this->years(),
             'mediaTypes' => $this->mediaTypes(),
             'list' => $list,
             'year' => $year,
             'type' => $type,
+            'shortlistedOnly' => $shortlistedOnly,
             'disableFilters' => $disableFilters,
             'canViewMedia' => Gate::allows('viewAny', Media::class),
             'canAdministrate' => Gate::allows('administrate'),
@@ -71,10 +77,10 @@ class MediaIndexController extends Controller
         return $type ? MediaTypeName::from($type) : null;
     }
 
-    private function query(string $list, string $year, string $type): Collection
+    private function query(string $list, string $year, string $type, bool $shortlistedOnly): Collection
     {
         return match ($list) {
-            'backlog' => (new BacklogQuery($this->getYear($year), $this->getType($type)))->execute(),
+            'backlog' => (new BacklogQuery($this->getYear($year), $this->getType($type), $shortlistedOnly))->execute(),
             'in-progress' => (new InProgressQuery)->execute(),
             default => (new LogbookQuery($this->getYear($year), $this->getType($type)))->execute(),
         };
