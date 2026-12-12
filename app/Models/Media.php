@@ -25,7 +25,7 @@ class Media extends Model
     }
 
     /**
-     * Whether the item is flagged to consume next, whatever its progress since.
+     * Whether the item is flagged to consume next. Starting, finishing or abandoning it clears the flag.
      */
     public function isShortlisted(): bool
     {
