@@ -7,6 +7,7 @@ use App\Models\Creator;
 use App\Models\Media;
 use App\Models\MediaType;
 use App\Models\User;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
 use Laravel\Mcp\Request;
 use Tests\TestCase;
@@ -117,6 +118,7 @@ describe('handle()', function () {
             'creator' => 'Frank Herbert',
             'year' => 1966,
             'remark' => 'A standing remark',
+            'shortlisted_at' => null,
             'creator_created' => false,
             'changed_fields' => ['year'],
         ]);
@@ -277,6 +279,55 @@ describe('handle() remark', function () {
 
         $response->assertHasErrors(['replace remark']);
         expect($media->refresh()->note)->toBe('A standing remark');
+    });
+});
+
+describe('handle() shortlist', function () {
+    test('puts an item on the shortlist, dated now', function () {
+        /** @var TestCase $this */
+        $this->travelTo(Carbon::parse('2026-12-12 09:30:00'));
+        $media = duneBook();
+
+        $response = AdminServer::actingAs(User::factory()->admin()->create())
+            ->tool(EditMedia::class, ['media_id' => $media->id, 'shortlisted' => true]);
+
+        $response->assertStructuredContent(function ($json) {
+            $json->where('shortlisted_at', '2026-12-12T09:30:00+00:00')
+                ->where('changed_fields', ['shortlisted'])
+                ->etc();
+        });
+        expect($media->refresh()->shortlisted_at->toDateTimeString())->toBe('2026-12-12 09:30:00');
+    });
+
+    test('keeps the original date when the item is already on the shortlist', function () {
+        /** @var TestCase $this */
+        $media = duneBook();
+        $media->update(['shortlisted_at' => Carbon::parse('2026-11-01')]);
+
+        $response = AdminServer::actingAs(User::factory()->admin()->create())
+            ->tool(EditMedia::class, ['media_id' => $media->id, 'shortlisted' => true]);
+
+        $response->assertStructuredContent(function ($json) {
+            $json->where('shortlisted_at', '2026-11-01T00:00:00+00:00')
+                ->where('changed_fields', [])
+                ->etc();
+        });
+    });
+
+    test('takes an item off the shortlist', function () {
+        /** @var TestCase $this */
+        $media = duneBook();
+        $media->update(['shortlisted_at' => now()]);
+
+        $response = AdminServer::actingAs(User::factory()->admin()->create())
+            ->tool(EditMedia::class, ['media_id' => $media->id, 'shortlisted' => false]);
+
+        $response->assertStructuredContent(function ($json) {
+            $json->where('shortlisted_at', null)
+                ->where('changed_fields', ['shortlisted'])
+                ->etc();
+        });
+        expect($media->refresh()->shortlisted_at)->toBeNull();
     });
 });
 
