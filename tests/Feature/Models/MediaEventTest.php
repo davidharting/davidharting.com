@@ -43,3 +43,23 @@ test('comment factory method creates comment event with text', function () {
     expect($event->mediaEventType->name)->toBe(MediaEventTypeName::COMMENT);
     expect($event->comment)->toBe('My thoughts on chapter 5');
 });
+
+describe('shortlist', function () {
+    test('starting, finishing or abandoning an item takes it off the shortlist', function (string $eventState) {
+        /** @var TestCase $this */
+        $media = Media::factory()->shortlisted()->create();
+
+        MediaEvent::factory()->{$eventState}()->for($media)->create();
+
+        expect($media->fresh()->shortlisted_at)->toBeNull();
+    })->with(['started', 'finished', 'abandoned']);
+
+    test('commenting on an item keeps it on the shortlist', function () {
+        /** @var TestCase $this */
+        $media = Media::factory()->shortlisted()->create();
+
+        MediaEvent::factory()->comment('Heard good things')->for($media)->create();
+
+        expect($media->fresh()->shortlisted_at)->not->toBeNull();
+    });
+});
