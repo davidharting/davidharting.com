@@ -50,6 +50,9 @@ class Media extends Model
         $this->save();
     }
 
+    /**
+     * Sets or clears the shortlist flag without saving; an item already shortlisted keeps its original date.
+     */
     public function markShortlisted(bool $shortlisted): void
     {
         $this->shortlisted_at = $shortlisted ? ($this->shortlisted_at ?? now()) : null;
