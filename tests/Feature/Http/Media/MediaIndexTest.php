@@ -243,10 +243,22 @@ describe('with data', function () {
         ]);
     });
 
-    test('empty filters redirect to a clean URL', function () {
+    test('empty filters redirect to a clean URL', function (string $from, string $to) {
         /** @var TestCase $this */
-        $this->get('/media?year=&type=book')->assertRedirect('/media?type=book');
-        $this->get('/media/backlog?type=')->assertRedirect('/media/backlog');
+        $this->get($from)->assertRedirect($to);
+    })->with([
+        'finished' => ['/media?year=&type=book', '/media?type=book'],
+        'in progress' => ['/media/in-progress?type=', '/media/in-progress'],
+        'backlog' => ['/media/backlog?type=', '/media/backlog'],
+        'abandoned' => ['/media/abandoned?type=', '/media/abandoned'],
+        'legacy list' => ['/media?list=backlog&type=', '/media/backlog'],
+    ]);
+
+    test('an unknown type is ignored rather than failing', function () {
+        /** @var TestCase $this */
+        $this->get('/media?type=bogus')
+            ->assertStatus(200)
+            ->assertSeeText('Watched Movie');
     });
 });
 
