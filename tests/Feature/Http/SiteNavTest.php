@@ -46,3 +46,8 @@ test('hides the Words link from guests and other signed-in users', function () {
     $this->get('/')->assertDontSee(route('words.index'));
     $this->actingAs(User::factory()->create())->get('/')->assertDontSee(route('words.index'));
 });
+
+test('marks Media Log current on every media list page', function (string $url) {
+    /** @var TestCase $this */
+    $this->get($url)->assertSeeInOrder(['aria-current="page"', 'Media Log', 'role="tablist"'], false);
+})->with(['/media', '/media/in-progress', '/media/backlog', '/media/abandoned']);

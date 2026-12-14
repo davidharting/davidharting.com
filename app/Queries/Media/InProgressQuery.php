@@ -3,12 +3,15 @@
 namespace App\Queries\Media;
 
 use App\Enum\MediaEventTypeName;
+use App\Enum\MediaTypeName;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 class InProgressQuery
 {
-    public function __construct() {}
+    public function __construct(
+        public ?MediaTypeName $type = null,
+    ) {}
 
     public function execute(): Collection
     {
@@ -38,6 +41,10 @@ class InProgressQuery
             DB::raw("TO_CHAR(started_events.occurred_at, 'YYYY FMMonth DD') as formatted_date"),
             'media.note as note'
         );
+
+        if ($this->type !== null) {
+            $query->where('media_types.name', $this->type);
+        }
 
         $query->orderBy('started_events.occurred_at', 'desc');
 
