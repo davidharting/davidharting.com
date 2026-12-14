@@ -215,6 +215,21 @@ describe('handle()', function () {
         });
     });
 
+    test('defaults to most recently shortlisted when filtering the shortlist', function () {
+        /** @var TestCase $this */
+        Media::factory()->book()->create(['title' => 'Shortlisted Recently', 'shortlisted_at' => Carbon::create(2026, 6, 1)]);
+        Media::factory()->book()->create(['title' => 'Shortlisted Earlier', 'shortlisted_at' => Carbon::create(2026, 1, 1)]);
+
+        $response = AdminServer::actingAs(User::factory()->admin()->create())
+            ->tool(QueryMedia::class, ['shortlisted' => true]);
+
+        $response->assertStructuredContent(function ($json) {
+            $json->where('results.0.title', 'Shortlisted Recently')
+                ->where('results.1.title', 'Shortlisted Earlier')
+                ->etc();
+        });
+    });
+
     test('rejects an additional field it does not offer', function () {
         /** @var TestCase $this */
         // The enum is what keeps this from becoming a way to name arbitrary

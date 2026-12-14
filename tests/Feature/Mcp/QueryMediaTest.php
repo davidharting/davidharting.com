@@ -242,8 +242,8 @@ describe('sorting', function () {
 
     test('defaults to most recently shortlisted when filtering the shortlist', function () {
         /** @var TestCase $this */
-        Media::factory()->book()->create(['title' => 'Shortlisted Earlier', 'shortlisted_at' => Carbon::create(2026, 1, 1)]);
         Media::factory()->book()->create(['title' => 'Shortlisted Recently', 'shortlisted_at' => Carbon::create(2026, 6, 1)]);
+        Media::factory()->book()->create(['title' => 'Shortlisted Earlier', 'shortlisted_at' => Carbon::create(2026, 1, 1)]);
 
         $response = PublicServer::tool(QueryMedia::class, ['shortlisted' => true]);
 

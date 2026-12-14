@@ -28,9 +28,9 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
     (status=finished, finished_year=2025); books in the backlog
     (media_type=book, status=backlog); anything by a given creator
     (creator=FromSoftware); what is being read right now (media_type=book,
-    status=started); what David plans to start next (shortlisted=true). Note the difference between year (the work's release
-    year) and started_year / finished_year (when David started or finished
-    it).
+    status=started); what David plans to start next (shortlisted=true). Note
+    the difference between year (the work's release year) and started_year /
+    finished_year (when David started or finished it).
     TEXT)]
 class QueryMedia extends Tool
 {

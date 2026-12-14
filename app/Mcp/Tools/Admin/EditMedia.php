@@ -196,7 +196,7 @@ class EditMedia extends Tool
         }
 
         if (array_key_exists('shortlisted', $validated)) {
-            $media->shortlisted_at = $validated['shortlisted'] ? ($media->shortlisted_at ?? now()) : null;
+            $media->markShortlisted($validated['shortlisted']);
         }
 
         if (array_key_exists('append_to_remark', $validated)) {

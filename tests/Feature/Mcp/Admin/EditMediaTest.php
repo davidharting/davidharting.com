@@ -312,6 +312,7 @@ describe('handle() shortlist', function () {
                 ->where('changed_fields', [])
                 ->etc();
         });
+        expect($media->refresh()->shortlisted_at->toDateString())->toBe('2026-11-01');
     });
 
     test('takes an item off the shortlist', function () {
