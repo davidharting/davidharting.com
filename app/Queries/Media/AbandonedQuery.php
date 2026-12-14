@@ -7,12 +7,21 @@ use App\Enum\MediaTypeName;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
+/**
+ * The media David has abandoned, read from the `media_tracking_summary` view.
+ */
 class AbandonedQuery
 {
+    /**
+     * @param  ?MediaTypeName  $type  Only this media type, or every type when null.
+     */
     public function __construct(
         public ?MediaTypeName $type = null,
     ) {}
 
+    /**
+     * Rows shaped like the other media list queries, most recently abandoned first, `occurred_at` being the abandon date.
+     */
     public function execute(): Collection
     {
         $query = DB::table('media_tracking_summary')

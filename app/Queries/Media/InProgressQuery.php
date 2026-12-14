@@ -9,6 +9,9 @@ use Illuminate\Support\Facades\DB;
 
 class InProgressQuery
 {
+    /**
+     * @param  ?MediaTypeName  $type  Only this media type, or every type when null.
+     */
     public function __construct(
         public ?MediaTypeName $type = null,
     ) {}
