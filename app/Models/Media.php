@@ -24,6 +24,40 @@ class Media extends Model
         ];
     }
 
+    /**
+     * Whether the item is flagged to consume next. Starting, finishing or abandoning it clears the flag.
+     */
+    public function isShortlisted(): bool
+    {
+        return $this->shortlisted_at !== null;
+    }
+
+    /**
+     * Flags the item to consume next and saves it; an item already shortlisted keeps its original date.
+     */
+    public function shortlist(): void
+    {
+        $this->markShortlisted(true);
+        $this->save();
+    }
+
+    /**
+     * Takes the item off the shortlist and saves it.
+     */
+    public function unshortlist(): void
+    {
+        $this->markShortlisted(false);
+        $this->save();
+    }
+
+    /**
+     * Sets or clears the shortlist flag without saving; an item already shortlisted keeps its original date.
+     */
+    public function markShortlisted(bool $shortlisted): void
+    {
+        $this->shortlisted_at = $shortlisted ? ($this->shortlisted_at ?? now()) : null;
+    }
+
     public function mediaType(): BelongsTo
     {
         return $this->belongsTo(MediaType::class);
