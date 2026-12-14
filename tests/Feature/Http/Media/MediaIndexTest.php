@@ -397,9 +397,11 @@ describe('Shortlist toggle', function () {
             ->create(['title' => 'Newer Pick', 'shortlisted_at' => Carbon::parse('2026-12-01')]);
         Media::factory()->book()->create(['title' => 'Plain Backlog Book']);
 
-        $this->get('/media/backlog?shortlisted=1')
-            ->assertStatus(200)
-            ->assertSeeInOrder(['name="shortlisted"', 'checked'], false)
+        $response = $this->get('/media/backlog?shortlisted=1');
+
+        expect($response->getContent())->toMatch('/name="shortlisted"[^>]*checked/');
+        $response
+            ->assertSeeText('Newest shortlisted first')
             ->assertSeeTextInOrder([
                 '2026 December 01',
                 'Newer Pick',
@@ -416,10 +418,11 @@ describe('Shortlist toggle', function () {
         Media::factory()->shortlisted()->create(['title' => 'Shortlisted Pick']);
         Media::factory()->create(['title' => 'Plain Backlog Item']);
 
-        $this->get('/media/backlog')
+        $response = $this->get('/media/backlog')
             ->assertSeeText('Shortlisted Pick')
-            ->assertSeeText('Plain Backlog Item')
-            ->assertDontSee('checked', false);
+            ->assertSeeText('Plain Backlog Item');
+
+        expect($response->getContent())->not->toMatch('/name="shortlisted"[^>]*checked/');
     });
 
     test('combines with the type filter', function () {
@@ -447,6 +450,15 @@ describe('Shortlist toggle', function () {
         $this->actingAs(User::factory()->admin()->create())
             ->get('/media/backlog?shortlisted=1')
             ->assertSeeText('Private remark');
+    });
+
+    test('says so when nothing is shortlisted', function () {
+        /** @var TestCase $this */
+        Media::factory()->create(['title' => 'Plain Backlog Item']);
+
+        $this->get('/media/backlog?shortlisted=1')
+            ->assertSeeText('Nothing shortlisted yet.')
+            ->assertDontSeeText('Plain Backlog Item');
     });
 
     test('survives the redirect from an old backlog link', function () {

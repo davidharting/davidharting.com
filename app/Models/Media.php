@@ -37,7 +37,8 @@ class Media extends Model
      */
     public function shortlist(): void
     {
-        $this->update(['shortlisted_at' => $this->shortlisted_at ?? now()]);
+        $this->markShortlisted(true);
+        $this->save();
     }
 
     /**
@@ -45,7 +46,16 @@ class Media extends Model
      */
     public function unshortlist(): void
     {
-        $this->update(['shortlisted_at' => null]);
+        $this->markShortlisted(false);
+        $this->save();
+    }
+
+    /**
+     * Sets or clears the shortlist flag without saving; an item already shortlisted keeps its original date.
+     */
+    public function markShortlisted(bool $shortlisted): void
+    {
+        $this->shortlisted_at = $shortlisted ? ($this->shortlisted_at ?? now()) : null;
     }
 
     public function mediaType(): BelongsTo
