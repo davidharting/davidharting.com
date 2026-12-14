@@ -231,17 +231,26 @@ describe('with data', function () {
         });
     });
 
-    describe('legacy list links', function () {
-        test('redirect to the matching page, keeping the filters it has', function (string $from, string $to) {
-            /** @var TestCase $this */
-            $this->get($from)->assertRedirect($to);
-        })->with([
-            'backlog' => ['/media?list=backlog&type=book', '/media/backlog?type=book'],
-            'in progress' => ['/media?list=in-progress', '/media/in-progress'],
-            'finished' => ['/media?list=finished&year=2022&type=book', '/media?year=2022&type=book'],
-            'unknown' => ['/media?list=invalid-value&year=2022', '/media?year=2022'],
-        ]);
+    test('an unknown type is ignored rather than failing', function () {
+        /** @var TestCase $this */
+        $this->get('/media?type=bogus')
+            ->assertStatus(200)
+            ->assertSeeText('Watched Movie')
+            ->assertSeeText('Read Book');
     });
+});
+
+describe('redirects', function () {
+    test('old list links move permanently to the matching page, keeping the filters it has', function (string $from, string $to) {
+        /** @var TestCase $this */
+        $this->get($from)->assertStatus(301)->assertRedirect($to);
+    })->with([
+        'backlog' => ['/media?list=backlog&type=book', '/media/backlog?type=book'],
+        'in progress' => ['/media?list=in-progress', '/media/in-progress'],
+        'finished' => ['/media?list=finished&year=2022&type=book', '/media?year=2022&type=book'],
+        'unknown' => ['/media?list=invalid-value&year=2022', '/media?year=2022'],
+        'malformed' => ['/media?list[]=backlog', '/media'],
+    ]);
 
     test('empty filters redirect to a clean URL', function (string $from, string $to) {
         /** @var TestCase $this */
@@ -254,54 +263,72 @@ describe('with data', function () {
         'legacy list' => ['/media?list=backlog&type=', '/media/backlog'],
     ]);
 
-    test('an unknown type is ignored rather than failing', function () {
+    test('a malformed type is ignored rather than failing', function () {
         /** @var TestCase $this */
-        $this->get('/media?type=bogus')
-            ->assertStatus(200)
-            ->assertSeeText('Watched Movie');
+        $this->get('/media/backlog?type[]=book')->assertStatus(200);
     });
 });
 
 describe('tabs', function () {
-    test('link every status page and mark the current one', function (string $url, string $current) {
+    test('link every status page and mark only the current one', function (string $url, string $current) {
         /** @var TestCase $this */
-        $this->get($url)
+        $html = $this->get($url)
             ->assertSee(route('media.in-progress'))
             ->assertSee(route('media.backlog'))
             ->assertSee(route('media.abandoned'))
-            ->assertSeeInOrder(['aria-current="page"', $current], false);
+            ->getContent();
+
+        preg_match_all('/aria-current="page"\s*>\s*(Finished|In progress|Backlog|Abandoned)\s*<\/a>/', $html, $marked);
+        expect($marked[1])->toBe([$current]);
     })->with([
         'finished' => ['/media', 'Finished'],
         'in progress' => ['/media/in-progress', 'In progress'],
         'backlog' => ['/media/backlog', 'Backlog'],
         'abandoned' => ['/media/abandoned', 'Abandoned'],
     ]);
+
+    test('keep the type filter when switching pages', function () {
+        /** @var TestCase $this */
+        $this->get('/media/abandoned?type=book')
+            ->assertSee(route('media.backlog', ['type' => 'book']))
+            ->assertSee(route('media.index', ['type' => 'book']));
+    });
 });
 
 describe('filters per page', function () {
-    test('only Finished offers a year filter', function (string $url, bool $hasYear) {
+    test('Finished offers year and type filters', function () {
         /** @var TestCase $this */
-        $response = $this->get($url)->assertSee('name="type"', false);
-
-        $hasYear
-            ? $response->assertSee('name="year"', false)
-            : $response->assertDontSee('name="year"', false);
-    })->with([
-        'finished' => ['/media', true],
-        'in progress' => ['/media/in-progress', false],
-        'backlog' => ['/media/backlog', false],
-        'abandoned' => ['/media/abandoned', false],
-    ]);
-
-    test('In progress filters by type', function () {
-        /** @var TestCase $this */
-        Media::factory()->book()->has(MediaEvent::factory()->started(), 'events')->create(['title' => 'Reading Book']);
-        Media::factory()->movie()->has(MediaEvent::factory()->started(), 'events')->create(['title' => 'Watching Movie']);
-
-        $this->get('/media/in-progress?type=book')
-            ->assertSeeText('Reading Book')
-            ->assertDontSeeText('Watching Movie');
+        $this->get('/media')
+            ->assertSee('name="year"', false)
+            ->assertSee('name="type"', false);
     });
+
+    test('the other status pages offer only a type filter', function (string $url) {
+        /** @var TestCase $this */
+        $this->get($url)
+            ->assertSee('name="type"', false)
+            ->assertDontSee('name="year"', false);
+    })->with(['/media/in-progress', '/media/backlog', '/media/abandoned']);
+
+    test('each status page filters by type', function (string $url, string $eventState) {
+        /** @var TestCase $this */
+        $book = Media::factory()->book();
+        $movie = Media::factory()->movie();
+        if ($eventState !== 'none') {
+            $book = $book->has(MediaEvent::factory()->{$eventState}(), 'events');
+            $movie = $movie->has(MediaEvent::factory()->{$eventState}(), 'events');
+        }
+        $book->create(['title' => 'The Book']);
+        $movie->create(['title' => 'The Movie']);
+
+        $this->get($url.'?type=book')
+            ->assertSeeText('The Book')
+            ->assertDontSeeText('The Movie');
+    })->with([
+        'in progress' => ['/media/in-progress', 'started'],
+        'backlog' => ['/media/backlog', 'none'],
+        'abandoned' => ['/media/abandoned', 'abandoned'],
+    ]);
 });
 
 describe('Abandoned', function () {
@@ -326,21 +353,23 @@ describe('Abandoned', function () {
             ->assertDontSeeText('Never Started');
     });
 
-    test('filters by type', function () {
+    test('moves an item started again after being abandoned to In progress', function () {
         /** @var TestCase $this */
-        Media::factory()->book()->has(MediaEvent::factory()->abandoned(), 'events')->create(['title' => 'Dropped Book']);
-        Media::factory()->movie()->has(MediaEvent::factory()->abandoned(), 'events')->create(['title' => 'Dropped Movie']);
+        Media::factory()
+            ->has(MediaEvent::factory()->abandoned()->at(Carbon::parse('2025-01-01')), 'events')
+            ->has(MediaEvent::factory()->started()->at(Carbon::parse('2025-02-01')), 'events')
+            ->create(['title' => 'Picked Back Up']);
 
-        $this->get('/media/abandoned?type=movie')
-            ->assertSeeText('Dropped Movie')
-            ->assertDontSeeText('Dropped Book');
+        $this->get('/media/abandoned')->assertDontSeeText('Picked Back Up');
+        $this->get('/media/in-progress')->assertSeeText('Picked Back Up');
     });
 
-    test('hides remarks from visitors who are not admins', function () {
+    test('shows remarks only to admins', function () {
         /** @var TestCase $this */
         Media::factory()->has(MediaEvent::factory()->abandoned(), 'events')->create(['title' => 'Dropped', 'note' => 'Private remark']);
 
         $this->get('/media/abandoned')->assertSeeText('Dropped')->assertDontSeeText('Private remark');
+        $this->actingAs(User::factory(['is_admin' => false])->create())->get('/media/abandoned')->assertDontSeeText('Private remark');
         $this->actingAs(User::factory()->admin()->create())->get('/media/abandoned')->assertSeeText('Private remark');
     });
 });

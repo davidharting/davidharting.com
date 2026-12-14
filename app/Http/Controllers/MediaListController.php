@@ -2,12 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Enum\MediaEventTypeName;
 use App\Enum\MediaTypeName;
 use App\Models\Media;
-use App\Queries\Media\AbandonedQuery;
 use App\Queries\Media\BacklogQuery;
-use App\Queries\Media\InProgressQuery;
 use App\Queries\Media\LogbookQuery;
+use App\Queries\Media\StatusListQuery;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -27,6 +27,20 @@ class MediaListController extends Controller
         'in-progress' => 'media.in-progress',
     ];
 
+    public const PAGES = [
+        'media.index' => 'Finished',
+        'media.in-progress' => 'In progress',
+        'media.backlog' => 'Backlog',
+        'media.abandoned' => 'Abandoned',
+    ];
+
+    private const PAGE_FILTERS = [
+        'media.index' => ['year', 'type'],
+        'media.in-progress' => ['type'],
+        'media.backlog' => ['type'],
+        'media.abandoned' => ['type'],
+    ];
+
     /**
      * Show what David has finished, newest first, filterable by year and type.
      */
@@ -36,7 +50,7 @@ class MediaListController extends Controller
             return $this->redirectFromLegacyListLink($request);
         }
 
-        if ($redirect = $this->redirectWithoutEmptyFilters($request, 'media.index', ['year', 'type'])) {
+        if ($redirect = $this->redirectWithoutEmptyFilters($request, 'media.index')) {
             return $redirect;
         }
 
@@ -55,13 +69,13 @@ class MediaListController extends Controller
      */
     public function inProgress(Request $request): View|RedirectResponse
     {
-        if ($redirect = $this->redirectWithoutEmptyFilters($request, 'media.in-progress', ['type'])) {
+        if ($redirect = $this->redirectWithoutEmptyFilters($request, 'media.in-progress')) {
             return $redirect;
         }
 
         $type = $this->type($request);
 
-        return $this->page('media.in-progress', (new InProgressQuery($type))->execute(), ['type' => $type]);
+        return $this->page('media.in-progress', (new StatusListQuery(MediaEventTypeName::STARTED, $type))->execute(), ['type' => $type]);
     }
 
     /**
@@ -69,7 +83,7 @@ class MediaListController extends Controller
      */
     public function backlog(Request $request): View|RedirectResponse
     {
-        if ($redirect = $this->redirectWithoutEmptyFilters($request, 'media.backlog', ['type'])) {
+        if ($redirect = $this->redirectWithoutEmptyFilters($request, 'media.backlog')) {
             return $redirect;
         }
 
@@ -83,21 +97,21 @@ class MediaListController extends Controller
      */
     public function abandoned(Request $request): View|RedirectResponse
     {
-        if ($redirect = $this->redirectWithoutEmptyFilters($request, 'media.abandoned', ['type'])) {
+        if ($redirect = $this->redirectWithoutEmptyFilters($request, 'media.abandoned')) {
             return $redirect;
         }
 
         $type = $this->type($request);
 
-        return $this->page('media.abandoned', (new AbandonedQuery($type))->execute(), ['type' => $type]);
+        return $this->page('media.abandoned', (new StatusListQuery(MediaEventTypeName::ABANDONED, $type))->execute(), ['type' => $type]);
     }
 
     private function redirectFromLegacyListLink(Request $request): RedirectResponse
     {
-        $route = self::LEGACY_LIST_ROUTES[$request->input('list')] ?? 'media.index';
-        $filtersTheTargetPageOffers = $route === 'media.index' ? ['year', 'type'] : ['type'];
+        $list = $request->query('list');
+        $route = is_string($list) ? (self::LEGACY_LIST_ROUTES[$list] ?? 'media.index') : 'media.index';
 
-        return redirect()->route($route, $this->filledFilters($request, $filtersTheTargetPageOffers));
+        return redirect()->route($route, $this->filledFilters($request, self::PAGE_FILTERS[$route]), 301);
     }
 
     /**
@@ -116,16 +130,15 @@ class MediaListController extends Controller
 
     private function type(Request $request): ?MediaTypeName
     {
-        return MediaTypeName::tryFrom((string) $request->input('type'));
+        $type = $request->query('type');
+
+        return is_string($type) ? MediaTypeName::tryFrom($type) : null;
     }
 
-    /**
-     * @param  string[]  $filters
-     */
-    private function redirectWithoutEmptyFilters(Request $request, string $route, array $filters): ?RedirectResponse
+    private function redirectWithoutEmptyFilters(Request $request, string $route): ?RedirectResponse
     {
-        // ConvertEmptyStringsToNull turns the "All" option's `?type=` into null.
-        $hasEmptyFilter = collect($filters)->contains(fn (string $filter): bool => $request->has($filter) && $request->input($filter) === null);
+        $filters = self::PAGE_FILTERS[$route];
+        $hasEmptyFilter = collect($filters)->contains(fn (string $filter): bool => $request->has($filter) && ! $request->filled($filter));
 
         return $hasEmptyFilter ? redirect()->route($route, $this->filledFilters($request, $filters)) : null;
     }
@@ -136,6 +149,6 @@ class MediaListController extends Controller
      */
     private function filledFilters(Request $request, array $filters): array
     {
-        return array_filter($request->only($filters), fn ($value): bool => $value !== null && $value !== '');
+        return array_filter($request->only($filters), fn ($value): bool => is_string($value) && $value !== '');
     }
 }

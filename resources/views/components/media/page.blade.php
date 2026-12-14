@@ -1,24 +1,19 @@
 @props(['items', 'canViewMedia', 'canSeeNote', 'canAdministrate', 'filters' => null])
 
 @php
-    $tabs = [
-        'media.index' => 'Finished',
-        'media.in-progress' => 'In progress',
-        'media.backlog' => 'Backlog',
-        'media.abandoned' => 'Abandoned',
-    ];
+    $type = request()->query('type');
+    $carriedFilters = is_string($type) && $type !== '' ? ['type' => $type] : [];
 @endphp
 
 <x-layout.app>
     <x-type.page-title>Media Log</x-type.page-title>
 
-    <nav role="tablist" aria-label="Media lists" class="tabs tabs-border mt-4 flex-nowrap overflow-x-auto">
-        @foreach ($tabs as $route => $label)
+    <nav aria-label="Media lists" class="tabs tabs-border mt-4 flex-wrap">
+        @foreach (App\Http\Controllers\MediaListController::PAGES as $route => $label)
             <a
-                role="tab"
-                href="{{ route($route) }}"
-                @class(['tab whitespace-nowrap', 'tab-active' => request()->routeIs($route)])
-                @if (request()->routeIs($route)) aria-current="page" aria-selected="true" @endif
+                href="{{ route($route, $carriedFilters) }}"
+                @class(['tab tap-target', 'tab-active' => request()->routeIs($route), 'text-base-content/70' => ! request()->routeIs($route)])
+                @if (request()->routeIs($route)) aria-current="page" @endif
             >
                 {{ $label }}
             </a>

@@ -1,9 +1,12 @@
 <?php
 
+use App\Enum\MediaTypeName;
 use App\Models\Media;
 use App\Models\MediaEvent;
-use App\Queries\Media\InProgressQuery;
+use App\Enum\MediaEventTypeName;
+use App\Queries\Media\StatusListQuery;
 use Illuminate\Support\Carbon;
+use Tests\TestCase;
 
 test('example', function () {
     $inProgressBook = Media::factory()
@@ -32,7 +35,7 @@ test('example', function () {
         ->has(MediaEvent::factory()->started()->at(Carbon::parse('2025-01-01')), 'events')
         ->create(['title' => 'In Progress TV Show']);
 
-    $result = (new InProgressQuery)->execute();
+    $result = (new StatusListQuery(MediaEventTypeName::STARTED))->execute();
     $this->assertCount(2, $result);
 
     $this->assertEquals('In Progress TV Show', $result->first()->title);
@@ -56,7 +59,43 @@ test('comment events do not affect in progress status', function () {
         ->has(MediaEvent::factory()->comment('Just a note'), 'events')
         ->create(['title' => 'Only Comment Book']);
 
-    $result = (new InProgressQuery)->execute();
+    $result = (new StatusListQuery(MediaEventTypeName::STARTED))->execute();
     $this->assertCount(1, $result);
     $this->assertEquals('Book With Comments', $result->first()->title);
+});
+
+describe('latest status', function () {
+    test('lists an item started again after being abandoned as in progress, once, dated by the restart', function () {
+        /** @var TestCase $this */
+        $restarted = Media::factory()
+            ->has(MediaEvent::factory()->started()->at(Carbon::parse('2025-01-01')), 'events')
+            ->has(MediaEvent::factory()->abandoned()->at(Carbon::parse('2025-02-01')), 'events')
+            ->has(MediaEvent::factory()->started()->at(Carbon::parse('2025-06-01')), 'events')
+            ->create();
+
+        $inProgress = (new StatusListQuery(MediaEventTypeName::STARTED))->execute();
+
+        expect($inProgress->pluck('id')->all())->toBe([$restarted->id]);
+        expect($inProgress->first()->formatted_date)->toBe('2025 June 01');
+        expect((new StatusListQuery(MediaEventTypeName::ABANDONED))->execute())->toBeEmpty();
+    });
+
+    test('lists an item abandoned on the day it was started as abandoned, by the later-logged event', function () {
+        /** @var TestCase $this */
+        $sameDay = Carbon::parse('2025-03-01 12:00:00');
+        $media = Media::factory()->create();
+        MediaEvent::factory()->started()->at($sameDay)->for($media)->create();
+        MediaEvent::factory()->abandoned()->at($sameDay)->for($media)->create();
+
+        expect((new StatusListQuery(MediaEventTypeName::ABANDONED))->execute()->pluck('id')->all())->toBe([$media->id]);
+        expect((new StatusListQuery(MediaEventTypeName::STARTED))->execute())->toBeEmpty();
+    });
+
+    test('filters by type', function () {
+        /** @var TestCase $this */
+        $book = Media::factory()->book()->has(MediaEvent::factory()->abandoned(), 'events')->create();
+        Media::factory()->movie()->has(MediaEvent::factory()->abandoned(), 'events')->create();
+
+        expect((new StatusListQuery(MediaEventTypeName::ABANDONED, MediaTypeName::Book))->execute()->pluck('id')->all())->toBe([$book->id]);
+    });
 });

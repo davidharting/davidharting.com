@@ -5,7 +5,12 @@
     :can-administrate="$canAdministrate"
 >
     <x-slot:filters>
-        <select name="year" class="select select-sm select-ghost max-w-32" onchange="this.form.submit()">
+        <select
+            name="year"
+            aria-label="Filter by year"
+            class="select select-sm select-ghost max-w-32"
+            onchange="this.form.submit()"
+        >
             <option value="">All Years</option>
             @foreach ($years as $yearOption)
                 <option value="{{ $yearOption }}" @selected($year === (int) $yearOption)>{{ $yearOption }}</option>
