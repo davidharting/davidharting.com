@@ -113,11 +113,14 @@ class MediaResource extends Resource
                     ->state(fn (Media $record): bool => $record->isShortlisted())
                     ->boolean()
                     ->trueIcon(Heroicon::Star)
-                    ->falseIcon(false),
+                    ->falseIcon(false)
+                    ->sortable(),
             ])
             ->filters([
                 TernaryFilter::make('shortlisted_at')
                     ->label('Shortlisted')
+                    ->trueLabel('Shortlisted')
+                    ->falseLabel('Not shortlisted')
                     ->nullable(),
             ])
             ->recordActions([

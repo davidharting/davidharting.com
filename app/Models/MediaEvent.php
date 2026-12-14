@@ -24,11 +24,20 @@ class MediaEvent extends Model
 
     protected static function booted(): void
     {
-        static::created(function (MediaEvent $event): void {
-            if ($event->mediaEventType->name !== MediaEventTypeName::COMMENT) {
-                Media::whereKey($event->media_id)->update(['shortlisted_at' => null]);
+        static::created(fn (MediaEvent $event) => $event->clearShortlistIfStatusChange());
+
+        static::updated(function (MediaEvent $event): void {
+            if ($event->wasChanged(['media_event_type_id', 'media_id'])) {
+                $event->clearShortlistIfStatusChange();
             }
         });
+    }
+
+    private function clearShortlistIfStatusChange(): void
+    {
+        if (MediaEventType::find($this->media_event_type_id)?->name !== MediaEventTypeName::COMMENT) {
+            Media::whereKey($this->media_id)->update(['shortlisted_at' => null]);
+        }
     }
 
     public function media(): BelongsTo
