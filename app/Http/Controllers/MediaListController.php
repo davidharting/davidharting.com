@@ -24,9 +24,7 @@ class MediaListController extends Controller
     public function finished(Request $request): View|RedirectResponse
     {
         if ($request->has('list')) {
-            $route = self::LEGACY_LIST_ROUTES[$request->input('list')] ?? 'media.index';
-
-            return redirect()->route($route, $this->filledFilters($request, $route === 'media.index' ? ['year', 'type'] : ['type']));
+            return $this->redirectFromLegacyListLink($request);
         }
 
         if ($redirect = $this->redirectWithoutEmptyFilters($request, 'media.index', ['year', 'type'])) {
@@ -74,6 +72,14 @@ class MediaListController extends Controller
         $type = $this->type($request);
 
         return $this->page('media.abandoned', (new AbandonedQuery($type))->execute(), ['type' => $type]);
+    }
+
+    private function redirectFromLegacyListLink(Request $request): RedirectResponse
+    {
+        $route = self::LEGACY_LIST_ROUTES[$request->input('list')] ?? 'media.index';
+        $filtersTheTargetPageOffers = $route === 'media.index' ? ['year', 'type'] : ['type'];
+
+        return redirect()->route($route, $this->filledFilters($request, $filtersTheTargetPageOffers));
     }
 
     /**
