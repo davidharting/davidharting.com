@@ -47,3 +47,12 @@ test('filters the table down to shortlisted items', function () {
         ->assertCanSeeTableRecords([$shortlisted])
         ->assertCanNotSeeTableRecords([$notShortlisted]);
 });
+
+test('non-admins cannot open an item to shortlist it', function () {
+    /** @var TestCase $this */
+    $media = Media::factory()->create();
+
+    Livewire::actingAs(User::factory(['is_admin' => false])->create())
+        ->test(ViewMedia::class, ['record' => $media->id])
+        ->assertForbidden();
+});
