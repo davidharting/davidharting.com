@@ -1,6 +1,6 @@
 @use("App\Enum\MediaTypeName")
 
-@props(['items', 'canViewMedia', 'canSeeNote', 'canAdministrate'])
+@props(['items', 'canViewMedia', 'canSeeNote', 'canAdministrate', 'empty' => 'No items'])
 
 @php
     $iconMap = [
@@ -14,7 +14,7 @@
 
 <div class="my-6">
     @if ($items->isEmpty())
-        No items
+        {{ $empty }}
     @else
         <ul class="space-y-4">
             @foreach ($items as $item)
