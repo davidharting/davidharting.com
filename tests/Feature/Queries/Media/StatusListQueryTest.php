@@ -1,9 +1,9 @@
 <?php
 
+use App\Enum\MediaEventTypeName;
 use App\Enum\MediaTypeName;
 use App\Models\Media;
 use App\Models\MediaEvent;
-use App\Enum\MediaEventTypeName;
 use App\Queries\Media\StatusListQuery;
 use Illuminate\Support\Carbon;
 use Tests\TestCase;
