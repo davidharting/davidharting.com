@@ -1,12 +1,13 @@
 @props([
     'href',
+    'active' => null,
 ])
 
 @php
     // Exact URL match is intentional - we want child pages (e.g. /notes/123)
     // to NOT highlight the parent nav item, making it clear users can click
     // the nav to return to the index page.
-    $isActive = request()->url() === $href;
+    $isActive = $active ?? request()->url() === $href;
 @endphp
 
 <a
