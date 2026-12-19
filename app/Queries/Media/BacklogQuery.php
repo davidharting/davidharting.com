@@ -11,11 +11,15 @@ class BacklogQuery
 {
     public function __construct(
         public ?int $year = null,
-        public ?MediaTypeName $type = null
+        public ?MediaTypeName $type = null,
+        public bool $shortlistedOnly = false,
     ) {}
 
     public function execute(): Collection
     {
+        $dateColumn = $this->shortlistedOnly ? 'media.shortlisted_at' : 'media.created_at';
+        $dateLabel = $this->shortlistedOnly ? "'Shortlisted ' || " : '';
+
         $query = DB::table('media')
             ->join('media_types', 'media.media_type_id', '=', 'media_types.id')
             ->leftJoin('creators', 'media.creator_id', '=', 'creators.id')
@@ -25,9 +29,10 @@ class BacklogQuery
                 'media.title as title',
                 'creators.name as creator',
                 'media_types.name as type',
-                'media.created_at as occurred_at',
-                DB::raw("TO_CHAR(media.created_at, 'YYYY FMMonth DD') as formatted_date"),
-                'media.note as note'
+                "{$dateColumn} as occurred_at",
+                DB::raw("{$dateLabel}TO_CHAR({$dateColumn}, 'YYYY FMMonth DD') as formatted_date"),
+                'media.note as note',
+                'media.shortlisted_at as shortlisted_at'
             )
 
             // No started, finished, or abandoned events (comment events are ignored)
@@ -43,7 +48,12 @@ class BacklogQuery
                     ]);
             })
 
-            ->orderBy('media.created_at', 'desc');
+            ->orderBy($dateColumn, 'desc')
+            ->orderBy('media.id', 'desc');
+
+        if ($this->shortlistedOnly) {
+            $query->whereNotNull('media.shortlisted_at');
+        }
 
         if ($this->year !== null) {
             $query->whereYear('media.created_at', $this->year);

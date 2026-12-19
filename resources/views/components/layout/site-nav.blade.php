@@ -2,7 +2,12 @@
     <x-slot:start>
         <x-nav-link :href="route('home')">Home</x-nav-link>
         <x-nav-link :href="route('notes.index')">Notes</x-nav-link>
-        <x-nav-link :href="route('media.index')">Media Log</x-nav-link>
+        <x-nav-link
+            :href="route('media.index')"
+            :active="request()->routeIs(array_keys(App\Http\Controllers\MediaListController::PAGES))"
+        >
+            Media Log
+        </x-nav-link>
         <x-nav-link :href="route('pages.index')">Pages</x-nav-link>
     </x-slot:start>
 
