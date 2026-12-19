@@ -373,3 +373,95 @@ describe('Abandoned', function () {
         $this->actingAs(User::factory()->admin()->create())->get('/media/abandoned')->assertSeeText('Private remark');
     });
 });
+
+describe('Shortlist toggle', function () {
+    test('appears only on the backlog list', function (string $url, bool $shown) {
+        /** @var TestCase $this */
+        $response = $this->get($url)->assertStatus(200);
+
+        $shown
+            ? $response->assertSee('name="shortlisted"', false)
+            : $response->assertDontSee('name="shortlisted"', false);
+    })->with([
+        'backlog' => ['/media/backlog', true],
+        'finished' => ['/media', false],
+        'in progress' => ['/media/in-progress', false],
+        'abandoned' => ['/media/abandoned', false],
+    ]);
+
+    test('narrows the backlog to shortlisted items, most recently shortlisted first', function () {
+        /** @var TestCase $this */
+        Media::factory()->book()->for(Creator::factory(['name' => 'Author One']))
+            ->create(['title' => 'Older Pick', 'shortlisted_at' => Carbon::parse('2026-11-02')]);
+        Media::factory()->movie()->for(Creator::factory(['name' => 'Director One']))
+            ->create(['title' => 'Newer Pick', 'shortlisted_at' => Carbon::parse('2026-12-01')]);
+        Media::factory()->book()->create(['title' => 'Plain Backlog Book']);
+
+        $response = $this->get('/media/backlog?shortlisted=1');
+
+        expect($response->getContent())->toMatch('/name="shortlisted"[^>]*checked/');
+        $response
+            ->assertSeeTextInOrder([
+                'Shortlisted 2026 December 01',
+                'Newer Pick',
+                'Director One',
+                'Shortlisted 2026 November 02',
+                'Older Pick',
+                'Author One',
+            ])
+            ->assertDontSeeText('Plain Backlog Book');
+    });
+
+    test('is off by default, showing the whole backlog', function () {
+        /** @var TestCase $this */
+        Media::factory()->shortlisted()->create(['title' => 'Shortlisted Pick']);
+        Media::factory()->create(['title' => 'Plain Backlog Item']);
+
+        $response = $this->get('/media/backlog')
+            ->assertSeeText('Shortlisted Pick')
+            ->assertSeeText('Plain Backlog Item');
+
+        expect($response->getContent())->not->toMatch('/name="shortlisted"[^>]*checked/');
+    });
+
+    test('combines with the type filter', function () {
+        /** @var TestCase $this */
+        Media::factory()->book()->shortlisted()->create(['title' => 'Shortlisted Book']);
+        Media::factory()->movie()->shortlisted()->create(['title' => 'Shortlisted Movie']);
+
+        $this->get('/media/backlog?shortlisted=1&type=book')
+            ->assertSeeText('Shortlisted Book')
+            ->assertDontSeeText('Shortlisted Movie');
+    });
+
+    test('hides remarks from visitors who are not admins', function () {
+        /** @var TestCase $this */
+        Media::factory()->shortlisted()->create(['title' => 'Remarked Pick', 'note' => 'Private remark']);
+
+        $this->get('/media/backlog?shortlisted=1')
+            ->assertSeeText('Remarked Pick')
+            ->assertDontSeeText('Private remark');
+
+        $this->actingAs(User::factory(['is_admin' => false])->create())
+            ->get('/media/backlog?shortlisted=1')
+            ->assertDontSeeText('Private remark');
+
+        $this->actingAs(User::factory()->admin()->create())
+            ->get('/media/backlog?shortlisted=1')
+            ->assertSeeText('Private remark');
+    });
+
+    test('says so when nothing is shortlisted', function () {
+        /** @var TestCase $this */
+        Media::factory()->create(['title' => 'Plain Backlog Item']);
+
+        $this->get('/media/backlog?shortlisted=1')
+            ->assertSeeText('Nothing shortlisted yet.')
+            ->assertDontSeeText('Plain Backlog Item');
+    });
+
+    test('survives the redirect from an old backlog link', function () {
+        /** @var TestCase $this */
+        $this->get('/media?list=backlog&shortlisted=1')->assertRedirect('/media/backlog?shortlisted=1')->assertStatus(301);
+    });
+});
