@@ -401,12 +401,11 @@ describe('Shortlist toggle', function () {
 
         expect($response->getContent())->toMatch('/name="shortlisted"[^>]*checked/');
         $response
-            ->assertSeeText('Newest shortlisted first')
             ->assertSeeTextInOrder([
-                '2026 December 01',
+                'Shortlisted 2026 December 01',
                 'Newer Pick',
                 'Director One',
-                '2026 November 02',
+                'Shortlisted 2026 November 02',
                 'Older Pick',
                 'Author One',
             ])

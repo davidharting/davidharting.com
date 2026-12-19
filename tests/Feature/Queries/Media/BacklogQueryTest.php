@@ -104,6 +104,6 @@ describe('shortlisted only', function () {
         $result = (new BacklogQuery(shortlistedOnly: true))->execute();
 
         expect($result->pluck('id')->all())->toBe([$newer->id, $older->id]);
-        expect($result->first()->formatted_date)->toBe('2026 June 01');
+        expect($result->first()->formatted_date)->toBe('Shortlisted 2026 June 01');
     });
 });

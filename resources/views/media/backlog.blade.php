@@ -4,6 +4,7 @@
     :can-see-note="$canSeeNote"
     :can-administrate="$canAdministrate"
     :empty="$shortlistedOnly ? 'Nothing shortlisted yet.' : 'No items'"
+    shortlistable
 >
     <x-slot:filters>
         <x-media.type-select :type="$type" />
@@ -18,8 +19,5 @@
             />
             Shortlisted only
         </label>
-        @if ($shortlistedOnly)
-            <span class="text-base-content/60 text-xs">Newest shortlisted first</span>
-        @endif
     </x-slot:filters>
 </x-media.page>
