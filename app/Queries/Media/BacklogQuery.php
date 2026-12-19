@@ -18,6 +18,7 @@ class BacklogQuery
     public function execute(): Collection
     {
         $dateColumn = $this->shortlistedOnly ? 'media.shortlisted_at' : 'media.created_at';
+        $dateLabel = $this->shortlistedOnly ? "'Shortlisted ' || " : '';
 
         $query = DB::table('media')
             ->join('media_types', 'media.media_type_id', '=', 'media_types.id')
@@ -29,8 +30,9 @@ class BacklogQuery
                 'creators.name as creator',
                 'media_types.name as type',
                 "{$dateColumn} as occurred_at",
-                DB::raw("TO_CHAR({$dateColumn}, 'YYYY FMMonth DD') as formatted_date"),
-                'media.note as note'
+                DB::raw("{$dateLabel}TO_CHAR({$dateColumn}, 'YYYY FMMonth DD') as formatted_date"),
+                'media.note as note',
+                'media.shortlisted_at as shortlisted_at'
             )
 
             // No started, finished, or abandoned events (comment events are ignored)
