@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "04aae959ccdeeee9a011d59e7a62653e",
+    "content-hash": "959be59876b180d51322fb144334f777",
     "packages": [
         {
             "name": "anourvalar/eloquent-serialize",
@@ -5586,16 +5586,16 @@
         },
         {
             "name": "nutgram/hydrator",
-            "version": "7.2.0",
+            "version": "8.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/nutgram/hydrator.git",
-                "reference": "a9dc51b7e6ea61b3e582f0fecd8c91ea22602c11"
+                "reference": "b79ae03962b0af7bb416720d8511b79c227589b8"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/nutgram/hydrator/zipball/a9dc51b7e6ea61b3e582f0fecd8c91ea22602c11",
-                "reference": "a9dc51b7e6ea61b3e582f0fecd8c91ea22602c11",
+                "url": "https://api.github.com/repos/nutgram/hydrator/zipball/b79ae03962b0af7bb416720d8511b79c227589b8",
+                "reference": "b79ae03962b0af7bb416720d8511b79c227589b8",
                 "shasum": ""
             },
             "require": {
@@ -5640,34 +5640,34 @@
             ],
             "support": {
                 "issues": "https://github.com/nutgram/hydrator/issues",
-                "source": "https://github.com/nutgram/hydrator/tree/7.2.0"
+                "source": "https://github.com/nutgram/hydrator/tree/8.0.0"
             },
-            "time": "2026-07-24T20:41:06+00:00"
+            "time": "2026-12-05T18:41:47+00:00"
         },
         {
             "name": "nutgram/laravel",
-            "version": "1.8.0",
+            "version": "2.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/nutgram/laravel.git",
-                "reference": "1e036461f69ff20e4e7689824e58fa3931dc248d"
+                "reference": "788585e8ef10d0a3369cb8a75483134157115a8d"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/nutgram/laravel/zipball/1e036461f69ff20e4e7689824e58fa3931dc248d",
-                "reference": "1e036461f69ff20e4e7689824e58fa3931dc248d",
+                "url": "https://api.github.com/repos/nutgram/laravel/zipball/788585e8ef10d0a3369cb8a75483134157115a8d",
+                "reference": "788585e8ef10d0a3369cb8a75483134157115a8d",
                 "shasum": ""
             },
             "require": {
-                "nunomaduro/termwind": "^1.0|^2.0",
-                "nutgram/nutgram": "^4.52.0",
-                "php": "^8.2"
+                "nunomaduro/termwind": "^2.0",
+                "nutgram/nutgram": "^5.0",
+                "php": "^8.4"
             },
             "require-dev": {
                 "illuminate/testing": "^12.0|^13.0",
                 "orchestra/testbench": "^10.0|^11.0",
-                "pestphp/pest": "^1.1|^2.0|^3.0|^4.0",
-                "vimeo/psalm": "^6.0"
+                "pestphp/pest": "^4.0|^5.0",
+                "vimeo/psalm": "^7.0"
             },
             "type": "library",
             "extra": {
@@ -5713,7 +5713,7 @@
                 "telegram"
             ],
             "support": {
-                "source": "https://github.com/nutgram/laravel/tree/1.8.0"
+                "source": "https://github.com/nutgram/laravel/tree/2.0.0"
             },
             "funding": [
                 {
@@ -5725,39 +5725,44 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-11-20T22:44:40+00:00"
+            "time": "2026-12-01T16:11:13+00:00"
         },
         {
             "name": "nutgram/nutgram",
-            "version": "4.53.3",
+            "version": "5.0.7",
             "source": {
                 "type": "git",
                 "url": "https://github.com/nutgram/nutgram.git",
-                "reference": "d3eec3e1a43692004719f8105a21856c549eb162"
+                "reference": "0e52d1a428a6598019cd7c36592011431486456c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/nutgram/nutgram/zipball/d3eec3e1a43692004719f8105a21856c549eb162",
-                "reference": "d3eec3e1a43692004719f8105a21856c549eb162",
+                "url": "https://api.github.com/repos/nutgram/nutgram/zipball/0e52d1a428a6598019cd7c36592011431486456c",
+                "reference": "0e52d1a428a6598019cd7c36592011431486456c",
                 "shasum": ""
             },
             "require": {
                 "ext-json": "*",
                 "guzzlehttp/guzzle": "^7.15.2|^8.0.1",
                 "illuminate/macroable": ">=9.0",
-                "laravel/serializable-closure": "^1.0|^2.0",
-                "nutgram/hydrator": "^7.2.0",
-                "php": "^8.2",
+                "illuminate/testing": "^12.0|^13.0",
+                "nutgram/hydrator": "^8.0.0",
+                "opis/closure": "^4.5",
+                "php": "^8.4",
+                "psr/clock": "^1.0",
                 "psr/log": "^1.0|^2.0|^3.0",
                 "psr/simple-cache": "^1.0|^2.0|^3.0",
+                "riverline/multipart-parser": "^2.2",
                 "sergix44/container": "^3.0"
             },
             "require-dev": {
                 "ext-reflection": "*",
                 "mockery/mockery": "^1.6",
-                "pestphp/pest": "^3.0|^4.0",
-                "roave/security-advisories": "dev-latest",
-                "vimeo/psalm": "^7.0"
+                "pestphp/pest": "^5.0",
+                "pestphp/pest-plugin-phpstan": "^5.3",
+                "phpstan/phpstan": "^2.1",
+                "phpstan/phpstan-mockery": "^2.0",
+                "rector/rector": "^2.8"
             },
             "suggest": {
                 "ext-sodium": "To validate WebApp data for Third-Party Use"
@@ -5800,7 +5805,7 @@
             ],
             "support": {
                 "issues": "https://github.com/nutgram/nutgram/issues",
-                "source": "https://github.com/nutgram/nutgram/tree/4.53.3"
+                "source": "https://github.com/nutgram/nutgram/tree/5.0.7"
             },
             "funding": [
                 {
@@ -5812,7 +5817,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-11-30T08:59:58+00:00"
+            "time": "2026-12-16T19:13:04+00:00"
         },
         {
             "name": "nyholm/psr7",
@@ -5984,6 +5989,71 @@
                 }
             ],
             "time": "2026-11-19T13:20:45+00:00"
+        },
+        {
+            "name": "opis/closure",
+            "version": "4.5.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/opis/closure.git",
+                "reference": "b97e42b95bb72d87507f5e2d137ceb239aea8d6b"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/opis/closure/zipball/b97e42b95bb72d87507f5e2d137ceb239aea8d6b",
+                "reference": "b97e42b95bb72d87507f5e2d137ceb239aea8d6b",
+                "shasum": ""
+            },
+            "require": {
+                "php": "^8.0"
+            },
+            "require-dev": {
+                "phpunit/phpunit": "^9.0"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-master": "4.x-dev"
+                }
+            },
+            "autoload": {
+                "files": [
+                    "src/functions.php"
+                ],
+                "psr-4": {
+                    "Opis\\Closure\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Marius Sarca",
+                    "email": "marius.sarca@gmail.com"
+                },
+                {
+                    "name": "Sorin Sarca",
+                    "email": "sarca_sorin@hotmail.com"
+                }
+            ],
+            "description": "A library that can be used to serialize closures (anonymous functions) and arbitrary data.",
+            "homepage": "https://opis.io/closure",
+            "keywords": [
+                "anonymous classes",
+                "anonymous functions",
+                "closure",
+                "function",
+                "serializable",
+                "serialization",
+                "serialize"
+            ],
+            "support": {
+                "issues": "https://github.com/opis/closure/issues",
+                "source": "https://github.com/opis/closure/tree/4.5.0"
+            },
+            "time": "2026-03-05T13:32:42+00:00"
         },
         {
             "name": "paragonie/constant_time_encoding",
@@ -7610,6 +7680,62 @@
                 "source": "https://github.com/ramsey/uuid/tree/4.10.0"
             },
             "time": "2026-11-14T23:23:20+00:00"
+        },
+        {
+            "name": "riverline/multipart-parser",
+            "version": "2.4.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/Riverline/multipart-parser.git",
+                "reference": "d8f75cf068697884a1781cf8b60e68136e16cce5"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/Riverline/multipart-parser/zipball/d8f75cf068697884a1781cf8b60e68136e16cce5",
+                "reference": "d8f75cf068697884a1781cf8b60e68136e16cce5",
+                "shasum": ""
+            },
+            "require": {
+                "ext-mbstring": "*",
+                "php": ">=7.0"
+            },
+            "require-dev": {
+                "laminas/laminas-diactoros": "*",
+                "phpunit/phpunit": "*",
+                "psr/http-message": "*",
+                "symfony/psr-http-message-bridge": "*"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Riverline\\MultiPartParser\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Romain Cambien",
+                    "email": "romain@cambien.net"
+                },
+                {
+                    "name": "Riverline",
+                    "homepage": "http://www.riverline.fr"
+                }
+            ],
+            "description": "One class library to parse multipart content with encoding and charset support.",
+            "keywords": [
+                "http",
+                "multipart",
+                "parser"
+            ],
+            "support": {
+                "issues": "https://github.com/Riverline/multipart-parser/issues",
+                "source": "https://github.com/Riverline/multipart-parser/tree/2.4.0"
+            },
+            "time": "2026-12-18T09:53:17+00:00"
         },
         {
             "name": "ryangjchandler/blade-capture-directive",

@@ -2,16 +2,17 @@
 
 namespace App\Telegram\Commands;
 
-use SergiX44\Nutgram\Handlers\Type\Command;
+use SergiX44\Nutgram\Handlers\Type\Command\Command;
 use SergiX44\Nutgram\Nutgram;
 
-class WhoamiCommand extends Command
+class WhoamiCommand implements Command
 {
-    protected string $command = 'whoami';
+    public function description(): string
+    {
+        return 'Get your Telegram User ID';
+    }
 
-    protected ?string $description = 'Get your Telegram User ID';
-
-    public function handle(Nutgram $bot): void
+    public function __invoke(Nutgram $bot): void
     {
         $bot->sendMessage((string) $bot->user()?->id);
     }

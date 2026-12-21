@@ -25,7 +25,7 @@
         "league/html-to-markdown": "^5.1",
         "livewire/livewire": "^4.4",
         "mailersend/laravel-driver": "^3.2",
-        "nutgram/laravel": "^1.6",
+        "nutgram/laravel": "^2.0",
         "spatie/laravel-backup": "^10.3",
         "spatie/laravel-feed": "^4.4",
         "spatie/laravel-markdown-response": "^1.1",
