@@ -38,8 +38,9 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
     Examples: everything finished in 2025 (status=finished, finished_year=2025);
     books in the backlog (media_type=book, status=backlog); what is being read
-    right now (media_type=book, status=started); anything he wrote "disappointing"
-    about (full_text_query=disappointing).
+    right now (media_type=book, status=started); what he plans to start next
+    (shortlisted=true); anything he wrote "disappointing" about
+    (full_text_query=disappointing).
 
     Note the difference between year (the work's release year) and started_year /
     finished_year (when David started or finished it).
@@ -81,7 +82,7 @@ class QueryMedia extends Tool
      */
     public function handle(Request $request): Response|ResponseFactory
     {
-        // MediaPolicy::seeNote is the same gate media/index.blade.php puts on
+        // MediaPolicy::seeNote is the same gate components/media/item-list.blade.php puts on
         // the remark and event comments, so this tool and the website agree on
         // who may read them. All other fields are public on the site.
         if ($request->user()?->cannot('seeNote', Media::class) ?? true) {
@@ -106,9 +107,10 @@ class QueryMedia extends Tool
             year: $validated['year'] ?? null,
             startedYear: $validated['started_year'] ?? null,
             finishedYear: $validated['finished_year'] ?? null,
+            shortlisted: $validated['shortlisted'] ?? null,
             sort: isset($validated['sort'])
                 ? MediaSort::from($validated['sort'])
-                : $this->defaultSort($status),
+                : $this->defaultSort($status, $validated['shortlisted'] ?? null),
             fullTextQuery: $validated['full_text_query'] ?? null,
             includeRemark: true,
             includeHistory: $includeHistory,
@@ -160,6 +162,7 @@ class QueryMedia extends Tool
             'year' => ['sometimes', 'integer'],
             'started_year' => ['sometimes', 'integer'],
             'finished_year' => ['sometimes', 'integer'],
+            'shortlisted' => ['sometimes', 'boolean'],
             'full_text_query' => ['sometimes', 'string'],
             'additional_fields' => ['sometimes', 'array'],
             'additional_fields.*' => ['string', Rule::in(self::ADDITIONAL_FIELDS)],
@@ -185,6 +188,7 @@ class QueryMedia extends Tool
             'started_at' => $item->started_at?->toIso8601String(),
             'finished_at' => $item->finished_at?->toIso8601String(),
             'abandoned_at' => $item->abandoned_at?->toIso8601String(),
+            'shortlisted_at' => $item->shortlisted_at?->toIso8601String(),
             'remark' => $item->note,
         ];
 
@@ -203,11 +207,16 @@ class QueryMedia extends Tool
 
     /**
      * When the caller does not choose a sort, pick the one they most likely
-     * mean: recently finished for finished items, recently started for
-     * started items, and newest library entries otherwise.
+     * mean: recently shortlisted for the shortlist, recently finished for
+     * finished items, recently started for started items, and newest library
+     * entries otherwise.
      */
-    private function defaultSort(?MediaTrackingStatus $status): MediaSort
+    private function defaultSort(?MediaTrackingStatus $status, ?bool $shortlisted): MediaSort
     {
+        if ($shortlisted === true) {
+            return MediaSort::RecentlyShortlisted;
+        }
+
         return match ($status) {
             MediaTrackingStatus::Finished => MediaSort::RecentlyFinished,
             MediaTrackingStatus::Started => MediaSort::RecentlyStarted,
@@ -239,6 +248,8 @@ class QueryMedia extends Tool
                 ->description('The calendar year David started the item. Distinct from year, the release year of the work.'),
             'finished_year' => $schema->integer()
                 ->description('The calendar year David finished the item. Distinct from year, the release year of the work.'),
+            'shortlisted' => $schema->boolean()
+                ->description('true for only the items on David\'s shortlist, the backlog items he has picked to start next; false for only the items not on it. Starting, finishing or abandoning an item takes it off the shortlist.'),
             'full_text_query' => $schema->string()
                 ->description('Search the same writing the full_text field returns — David\'s remark on the item and every comment on its events (case-insensitive, partial match, not word-based). Use this to find items by what he said about them rather than by their title or status.'),
             'additional_fields' => $schema->array()
@@ -246,7 +257,7 @@ class QueryMedia extends Tool
                 ->description('Extra fields to return on each result. full_text is everything David has written about the item as one markdown string, best for reading. history is the event timeline as structured data, one entry per event. Both are omitted unless listed here; the current status and the started/finished/abandoned dates are returned either way.'),
             'sort' => $schema->string()
                 ->enum(array_column(MediaSort::cases(), 'value'))
-                ->description('Sort order. Defaults to recently_finished when status=finished, recently_started when status=started, and recently_added otherwise.'),
+                ->description('Sort order. Defaults to recently_shortlisted when shortlisted=true, recently_finished when status=finished, recently_started when status=started, and recently_added otherwise.'),
             'page' => $schema->integer()
                 ->min(1)
                 ->description('The page of results to return. Defaults to 1.'),
@@ -277,6 +288,7 @@ class QueryMedia extends Tool
                     'started_at' => $schema->string()->nullable()->description('When David first started the item (ISO 8601), if ever.'),
                     'finished_at' => $schema->string()->nullable()->description('When David most recently finished the item (ISO 8601), if ever.'),
                     'abandoned_at' => $schema->string()->nullable()->description('When David most recently abandoned the item (ISO 8601), if ever.'),
+                    'shortlisted_at' => $schema->string()->nullable()->description('When David put the item on his shortlist (ISO 8601). Null when it is not on the shortlist.'),
                     'remark' => $schema->string()->nullable()->description('David\'s private standing remark on the item. Not on the public website. Null when he has not written one.'),
                     'full_text' => $schema->string()->nullable()->description('The remark followed by every event comment, as one markdown string with each comment dated. Private. Null when he has written nothing about the item. Present only when full_text is in additional_fields.'),
                     'history' => $schema->array()

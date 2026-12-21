@@ -29,6 +29,7 @@ class SearchMediaQuery
         'started_at',
         'finished_at',
         'abandoned_at',
+        'shortlisted_at',
     ];
 
     /**
@@ -60,6 +61,7 @@ class SearchMediaQuery
         public ?int $year = null,
         public ?int $startedYear = null,
         public ?int $finishedYear = null,
+        public ?bool $shortlisted = null,
         public ?MediaSort $sort = null,
         public ?string $fullTextQuery = null,
         public bool $includeRemark = false,
@@ -135,6 +137,10 @@ class SearchMediaQuery
             $query->whereYear('finished_at', $this->finishedYear);
         }
 
+        if ($this->shortlisted !== null) {
+            $this->shortlisted ? $query->whereNotNull('shortlisted_at') : $query->whereNull('shortlisted_at');
+        }
+
         if ($this->fullTextQuery !== null) {
             $query->whereLike('full_text', '%'.LikePattern::escape($this->fullTextQuery).'%');
         }
@@ -152,6 +158,7 @@ class SearchMediaQuery
         match ($this->sort ?? MediaSort::RecentlyAdded) {
             MediaSort::RecentlyFinished => $query->orderByRaw('finished_at desc nulls last'),
             MediaSort::RecentlyStarted => $query->orderByRaw('started_at desc nulls last'),
+            MediaSort::RecentlyShortlisted => $query->orderByRaw('shortlisted_at desc nulls last'),
             MediaSort::RecentlyAdded => $query->orderByDesc('media_id'),
             MediaSort::Title => $query->orderBy('title'),
             MediaSort::Creator => $query->orderBy('creator'),
