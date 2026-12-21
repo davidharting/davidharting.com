@@ -28,9 +28,9 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
     (status=finished, finished_year=2025); books in the backlog
     (media_type=book, status=backlog); anything by a given creator
     (creator=FromSoftware); what is being read right now (media_type=book,
-    status=started). Note the difference between year (the work's release
-    year) and started_year / finished_year (when David started or finished
-    it).
+    status=started); what David plans to start next (shortlisted=true). Note
+    the difference between year (the work's release year) and started_year /
+    finished_year (when David started or finished it).
     TEXT)]
 class QueryMedia extends Tool
 {
@@ -47,6 +47,7 @@ class QueryMedia extends Tool
             'year' => ['sometimes', 'integer'],
             'started_year' => ['sometimes', 'integer'],
             'finished_year' => ['sometimes', 'integer'],
+            'shortlisted' => ['sometimes', 'boolean'],
             'sort' => ['sometimes', 'string', Rule::enum(MediaSort::class)],
             'page' => ['sometimes', 'integer', 'min:1'],
             'limit' => ['sometimes', 'integer', 'min:1', 'max:100'],
@@ -64,9 +65,10 @@ class QueryMedia extends Tool
             year: $validated['year'] ?? null,
             startedYear: $validated['started_year'] ?? null,
             finishedYear: $validated['finished_year'] ?? null,
+            shortlisted: $validated['shortlisted'] ?? null,
             sort: isset($validated['sort'])
                 ? MediaSort::from($validated['sort'])
-                : $this->defaultSort($status),
+                : $this->defaultSort($status, $validated['shortlisted'] ?? null),
         );
 
         $paginator = $query->paginate(
@@ -85,6 +87,7 @@ class QueryMedia extends Tool
                 'started_at' => $item->started_at?->toIso8601String(),
                 'finished_at' => $item->finished_at?->toIso8601String(),
                 'abandoned_at' => $item->abandoned_at?->toIso8601String(),
+                'shortlisted_at' => $item->shortlisted_at?->toIso8601String(),
             ])->all(),
             'total' => $paginator->total(),
             'page' => $paginator->currentPage(),
@@ -95,11 +98,16 @@ class QueryMedia extends Tool
 
     /**
      * When the caller does not choose a sort, pick the one they most likely
-     * mean: recently finished for finished items, recently started for
-     * started items, and newest library entries otherwise.
+     * mean: recently shortlisted for the shortlist, recently finished for
+     * finished items, recently started for started items, and newest library
+     * entries otherwise.
      */
-    private function defaultSort(?MediaTrackingStatus $status): MediaSort
+    private function defaultSort(?MediaTrackingStatus $status, ?bool $shortlisted): MediaSort
     {
+        if ($shortlisted === true) {
+            return MediaSort::RecentlyShortlisted;
+        }
+
         return match ($status) {
             MediaTrackingStatus::Finished => MediaSort::RecentlyFinished,
             MediaTrackingStatus::Started => MediaSort::RecentlyStarted,
@@ -131,9 +139,11 @@ class QueryMedia extends Tool
                 ->description('The calendar year David started the item. Distinct from year, the release year of the work.'),
             'finished_year' => $schema->integer()
                 ->description('The calendar year David finished the item. Distinct from year, the release year of the work.'),
+            'shortlisted' => $schema->boolean()
+                ->description('true for only the items on David\'s shortlist, the backlog items he has picked to start next; false for only the items not on it. Starting, finishing or abandoning an item takes it off the shortlist.'),
             'sort' => $schema->string()
                 ->enum(array_column(MediaSort::cases(), 'value'))
-                ->description('Sort order. Defaults to recently_finished when status=finished, recently_started when status=started, and recently_added otherwise.'),
+                ->description('Sort order. Defaults to recently_shortlisted when shortlisted=true, recently_finished when status=finished, recently_started when status=started, and recently_added otherwise.'),
             'page' => $schema->integer()
                 ->min(1)
                 ->description('The page of results to return. Defaults to 1.'),
@@ -163,6 +173,7 @@ class QueryMedia extends Tool
                     'started_at' => $schema->string()->nullable()->description('When David first started the item (ISO 8601), if ever.'),
                     'finished_at' => $schema->string()->nullable()->description('When David most recently finished the item (ISO 8601), if ever.'),
                     'abandoned_at' => $schema->string()->nullable()->description('When David most recently abandoned the item (ISO 8601), if ever.'),
+                    'shortlisted_at' => $schema->string()->nullable()->description('When David put the item on his shortlist (ISO 8601). Null when it is not on the shortlist.'),
                 ]))
                 ->description('The matching media items.'),
             'total' => $schema->integer()->description('The total number of matching items across all pages.'),
