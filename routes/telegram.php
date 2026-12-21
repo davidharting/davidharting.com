@@ -21,9 +21,9 @@ $bot->onCommand('example', function (Nutgram $bot) {
     $bot->sendMessage('Hello, world!');
 })->description('An example command')->middleware(OnlyDavidMiddleware::class);
 
-$bot->registerCommand(WhoamiCommand::class);
+$bot->onCommand('whoami', WhoamiCommand::class);
 
-$bot->registerCommand(WhoAreYouCommand::class)->middleware(OnlyDavidMiddleware::class);
+$bot->onCommand('whoareyou', WhoAreYouCommand::class)->middleware(OnlyDavidMiddleware::class);
 
 $bot->onMessage(function (Nutgram $bot) {
     $bot->sendMessage('I cannot respond to general conversation yet');
