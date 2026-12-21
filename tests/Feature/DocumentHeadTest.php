@@ -121,8 +121,8 @@ describe('canonical urls', function () {
 
     test('query strings are excluded so filtered media lists do not compete', function () {
         /** @var TestCase $this */
-        expect(RenderedHead::from($this->get('/media?list=backlog&type=book'))->link('canonical'))
-            ->toBe('https://davidharting-dot-com.test/media');
+        expect(RenderedHead::from($this->get('/media/backlog?type=book'))->link('canonical'))
+            ->toBe('https://davidharting-dot-com.test/media/backlog');
     });
 });
 
