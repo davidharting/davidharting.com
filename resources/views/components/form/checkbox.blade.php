@@ -15,6 +15,6 @@
         {{ $label ?? Str::headline($name) }}
     </label>
     @error($name)
-        <div class="text-error text-sm">{{ $message }}</div>
+        <div class="text-sm text-error">{{ $message }}</div>
     @enderror
 </fieldset>

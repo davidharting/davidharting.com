@@ -19,7 +19,7 @@
 
     @foreach (['upload', 'photo', 'caption'] as $field)
         @error($field)
-            <div role="alert" class="alert alert-error alert-soft mb-2 text-sm">{{ $message }}</div>
+            <div role="alert" class="mb-2 alert alert-soft text-sm alert-error">{{ $message }}</div>
         @enderror
     @endforeach
 
@@ -37,7 +37,7 @@
                 aria-label="Photo {{ $loop->iteration }}: {{ $photo->caption ?? "no caption" }}"
                 class="block select-none [-webkit-touch-callout:none]"
             >
-                <span class="rounded-field bg-base-200 relative block aspect-square overflow-hidden">
+                <span class="relative block aspect-square overflow-hidden rounded-field bg-base-200">
                     @if ($photo->isReady())
                         <img
                             src="{{ route("memories.photos.show", [$photo, "thumbnail"]) }}"
@@ -56,9 +56,9 @@
                         />
                         <span class="absolute inset-0 grid place-items-center">
                             @if ($photo->isFailed())
-                                <span class="badge badge-error badge-sm">Didn't process</span>
+                                <span class="badge badge-sm badge-error">Didn't process</span>
                             @else
-                                <span class="loading loading-spinner loading-md" aria-label="Processing"></span>
+                                <span class="loading loading-md loading-spinner" aria-label="Processing"></span>
                             @endif
                         </span>
                     @endif
@@ -66,7 +66,7 @@
                     @if ($photo->caption !== null)
                         <span class="absolute inset-x-0 bottom-0 truncate bg-gradient-to-t from-black/70 to-transparent px-1.5 pt-4 pb-1 text-left text-[11px] text-white">{{ $photo->caption }}</span>
                     @elseif (! $photo->isFailed())
-                        <span class="badge badge-sm bg-base-100/90 absolute bottom-1.5 left-1.5 gap-1 border-0">
+                        <span class="absolute bottom-1.5 left-1.5 badge gap-1 border-0 bg-base-100/90 badge-sm">
                             ✎ Caption
                         </span>
                     @endif
@@ -76,7 +76,7 @@
 
         <div wire:ignore class="contents">
             <template x-for="upload in uploads" x-bind:key="upload.key">
-                <div class="rounded-field bg-base-200 relative aspect-square overflow-hidden">
+                <div class="relative aspect-square overflow-hidden rounded-field bg-base-200">
                     <img x-bind:src="upload.preview" alt="" class="h-full w-full object-cover opacity-40" />
                     <span class="absolute inset-0 grid place-items-center" x-show="! upload.failed">
                         <span
@@ -93,13 +93,13 @@
                         x-on:click="retry(upload)"
                     >
                         <span class="text-center text-xs">
-                            <span class="badge badge-error badge-sm">Didn't upload</span>
+                            <span class="badge badge-sm badge-error">Didn't upload</span>
                             <span class="mt-1 block">Tap to retry</span>
                         </span>
                     </button>
                     <button
                         type="button"
-                        class="btn btn-circle btn-xs absolute top-1 right-1"
+                        class="btn absolute top-1 right-1 btn-circle btn-xs"
                         x-show="upload.failed"
                         x-on:click="dismiss(upload)"
                         aria-label="Forget this photo"
@@ -112,7 +112,7 @@
 
         <label
             x-show="room > 0"
-            class="rounded-field border-base-300 grid aspect-square cursor-pointer place-items-center self-start border-2 border-dashed text-sm opacity-70"
+            class="grid aspect-square cursor-pointer place-items-center self-start rounded-field border-2 border-dashed border-base-300 text-sm opacity-70"
             @if ($photos->count() >= $max) style="display: none" @endif
         >
             <span class="text-center">
@@ -151,7 +151,7 @@
                             src="{{ route("memories.photos.show", [$photo, "web"]) }}"
                             alt=""
                             loading="lazy"
-                            class="bg-base-200 max-h-[38dvh] w-full object-cover"
+                            class="max-h-[38dvh] w-full bg-base-200 object-cover"
                         />
                     @else
                         <img
@@ -164,7 +164,7 @@
                     @endif
                     <div class="space-y-3 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
                         @if ($photo->isFailed())
-                            <div class="alert alert-error alert-soft text-sm">
+                            <div class="alert alert-soft text-sm alert-error">
                                 <span>This photo couldn't be processed.</span>
                                 <button type="button" class="btn btn-sm" wire:click="retryPhoto({{ $photo->id }})">
                                     Try again
@@ -188,7 +188,7 @@
                             @unless ($loop->first)
                                 <button
                                     type="button"
-                                    class="btn btn-sm btn-ghost"
+                                    class="btn btn-ghost btn-sm"
                                     wire:click="movePhoto({{ $photo->id }}, 0)"
                                     x-on:click="sheet = null"
                                 >
@@ -197,7 +197,7 @@
                             @endunless
                             <button
                                 type="button"
-                                class="btn btn-sm btn-ghost text-error ml-auto"
+                                class="btn ml-auto btn-ghost text-error btn-sm"
                                 wire:click="removePhoto({{ $photo->id }})"
                                 wire:confirm="Remove this photo?"
                             >
@@ -219,11 +219,11 @@
         class="fixed inset-x-4 bottom-20 z-40 flex justify-center"
         style="display: none"
     >
-        <div role="status" class="alert bg-neutral text-neutral-content flex text-sm shadow-lg">
+        <div role="status" class="alert flex bg-neutral text-sm text-neutral-content shadow-lg">
             <span x-text="notice"></span>
             <button
                 type="button"
-                class="btn btn-sm btn-ghost"
+                class="btn btn-ghost btn-sm"
                 x-show="removedPhotoId !== null"
                 x-on:click="undoRemove()"
             >

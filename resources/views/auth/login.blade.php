@@ -15,7 +15,7 @@
                 <a class="link" href="{{ route("password.request") }}"> Forgot your password? </a>
             @endif
 
-            <input type="submit" class="btn btn-primary ml-3" value="Log in" />
+            <input type="submit" class="btn ml-3 btn-primary" value="Log in" />
         </div>
     </form>
 </x-layout.app>

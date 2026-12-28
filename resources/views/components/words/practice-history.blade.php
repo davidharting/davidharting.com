@@ -8,10 +8,10 @@
 @endphp
 
 <section aria-labelledby="practice-history">
-    <h2 id="practice-history" class="text-base-content/70 text-sm tracking-wide uppercase">Practice</h2>
+    <h2 id="practice-history" class="text-sm tracking-wide text-base-content/70 uppercase">Practice</h2>
 
     @if ($reviews->isEmpty())
-        <p class="text-base-content/70 mt-2">Not practised yet.</p>
+        <p class="mt-2 text-base-content/70">Not practised yet.</p>
     @else
         <p class="mt-2">
             {{ trans_choice("{1} Practised once|[2,*] Practised :count times", $reviews->count(), ["count" => number_format($reviews->count())]) }}, {{ trans_choice("{0} never missed|{1} missed once|[2,*] missed :count times", $misses, ["count" => number_format($misses)]) }}.

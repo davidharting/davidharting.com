@@ -10,7 +10,7 @@
         <div>
             <p>Choose a new password for <strong>{{ old("email", $request->query("email")) }}</strong>.</p>
             @error('email')
-                <div class="text-error text-sm">{{ $message }}</div>
+                <div class="text-sm text-error">{{ $message }}</div>
             @enderror
         </div>
         <!-- Visible form fields -->

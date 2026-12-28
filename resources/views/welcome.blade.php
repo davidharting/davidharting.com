@@ -2,7 +2,7 @@
     <div class="m-auto mx-4 my-16 max-w-2xl sm:mx-auto">
         <div class="flex w-full flex-col justify-between sm:flex-row sm:space-x-4">
             <div class="avatar mb-4 flex justify-center sm:mb-0">
-                <div class="ring-primary ring-offset-base-100 w-24 rounded-xl ring-3 ring-offset-2">
+                <div class="w-24 rounded-xl ring-3 ring-primary ring-offset-2 ring-offset-base-100">
                     <img src="headshot.jpg" />
                 </div>
             </div>

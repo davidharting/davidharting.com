@@ -9,7 +9,7 @@
                 <li>
                     <a href="{{ route("pages.show", $page->slug) }}" class="link link-primary"> {{ $page->title }} </a>
                     @if (! $page->is_published)
-                        <span class="badge badge-ghost ml-2">Unpublished</span>
+                        <span class="ml-2 badge badge-ghost">Unpublished</span>
                     @endif
                 </li>
             @endforeach

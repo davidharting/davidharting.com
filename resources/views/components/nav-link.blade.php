@@ -16,6 +16,6 @@
 >
     {{ $slot }}
     @if ($isActive)
-        <span class="bg-primary absolute right-2 bottom-0 left-2 h-0.5 rounded"></span>
+        <span class="absolute right-2 bottom-0 left-2 h-0.5 rounded bg-primary"></span>
     @endif
 </a>

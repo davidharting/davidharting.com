@@ -7,12 +7,12 @@
 
 <article class="mx-auto max-w-xl" data-memories-page="{{ $month->toYearMonth() }}">
     <nav class="flex flex-wrap justify-between gap-x-4 gap-y-2 font-sans text-sm">
-        <a class="link tap-target" href="{{ route("memories.index") }}" wire:navigate.hover>← All months</a>
+        <a class="tap-target link" href="{{ route("memories.index") }}" wire:navigate.hover>← All months</a>
 
         <div class="flex gap-4 whitespace-nowrap">
             @if ($previous)
                 <a
-                    class="link tap-target"
+                    class="tap-target link"
                     href="{{ route("memories.show", $previous->toYearMonth()) }}"
                     aria-label="{{ $previous->label() }}"
                     wire:navigate.hover
@@ -21,7 +21,7 @@
 
             @if ($next)
                 <a
-                    class="link tap-target"
+                    class="tap-target link"
                     href="{{ route("memories.show", $next->toYearMonth()) }}"
                     aria-label="{{ $next->label() }}"
                     wire:navigate.hover
@@ -62,7 +62,7 @@
 
         @if ($showingYours && $monthForViewer->viewerMemory?->isShared())
             <p class="font-sans text-sm">
-                <a class="link tap-target" href="{{ route("memories.write", $month->toYearMonth()) }}">Edit</a>
+                <a class="tap-target link" href="{{ route("memories.write", $month->toYearMonth()) }}">Edit</a>
             </p>
         @endif
 

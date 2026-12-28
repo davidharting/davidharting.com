@@ -10,7 +10,7 @@
 <figure {{ $attributes }}>
     @if ($web !== null)
         <div
-            class="skeleton rounded-box w-full overflow-hidden"
+            class="w-full skeleton overflow-hidden rounded-box"
             style="aspect-ratio: {{ $web->width }} / {{ $web->height }}"
         >
             <img

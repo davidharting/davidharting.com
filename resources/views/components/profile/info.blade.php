@@ -24,7 +24,7 @@
                     </p>
 
                     @if (session('status') === 'verification-link-sent')
-                        <p class="text-success mt-2 text-sm font-medium">
+                        <p class="mt-2 text-sm font-medium text-success">
                             A new verification link has been sent to your email address.
                         </p>
                     @endif

@@ -1,13 +1,13 @@
 <x-layout.app>
     <div class="mx-auto max-w-3xl">
         <header class="mb-8 text-center">
-            <p class="text-base-content/60 mb-2 text-sm">{{ $note->publicationDate() }}</p>
+            <p class="mb-2 text-sm text-base-content/60">{{ $note->publicationDate() }}</p>
             @if ($note->title)
                 <h1 class="text-3xl font-bold">{{ $note->title }}</h1>
             @endif
 
             @if ($note->lead)
-                <p class="text-base-content/70 mt-4 text-lg">{{ $note->lead }}</p>
+                <p class="mt-4 text-lg text-base-content/70">{{ $note->lead }}</p>
             @endif
         </header>
 

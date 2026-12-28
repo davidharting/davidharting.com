@@ -22,7 +22,7 @@
                 </select>
             </fieldset>
 
-            <button type="submit" class="btn btn-primary btn-block mt-4">Write</button>
+            <button type="submit" class="btn mt-4 btn-block btn-primary">Write</button>
         </form>
     </div>
 </x-layout.memories>

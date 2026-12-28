@@ -4,7 +4,7 @@
     <x-type.page-title>Media Log</x-type.page-title>
 
     <form class="m-2 flex flex-row space-x-2" method="GET" action="{{ route("media.index") }}">
-        <select name="list" class="select select-sm select-ghost max-w-32" onchange="this.form.submit()">
+        <select name="list" class="select max-w-32 select-ghost select-sm" onchange="this.form.submit()">
             <option value="finished" @selected($list === 'finished')>Finished</option>
             <option value="in-progress" @selected($list === 'in-progress')>In Progress</option>
             <option value="backlog" @selected($list === 'backlog')>Backlog</option>
@@ -12,7 +12,7 @@
 
         <select
             name="year"
-            class="select select-sm select-ghost max-w-32"
+            class="select max-w-32 select-ghost select-sm"
             @disabled($disableFilters)
             onchange="this.form.submit()"
         >
@@ -24,7 +24,7 @@
 
         <select
             name="type"
-            class="select select-sm select-ghost max-w-32"
+            class="select max-w-32 select-ghost select-sm"
             @disabled($disableFilters)
             onchange="this.form.submit()"
         >
@@ -61,7 +61,7 @@
                     @foreach ($items as $item)
                         <li>
                             <div>
-                                <div class="text-base-content/60 text-sm">{{ $item->formatted_date }}</div>
+                                <div class="text-sm text-base-content/60">{{ $item->formatted_date }}</div>
                                 <div>
                                     <span> {{ $iconMap[$item->type] ?? "" }} </span>
                                     @if ($canViewMedia)
@@ -75,11 +75,11 @@
                                 <div class="text-sm">{{ $item->creator }}</div>
                                 @if ($canSeeNote)
                                     @if ($item->note)
-                                        <div class="text-base-content/60 text-xs">{{ trim($item->note) }}</div>
+                                        <div class="text-xs text-base-content/60">{{ trim($item->note) }}</div>
                                     @endif
 
                                     @if (isset($item->finished_comment) && $item->finished_comment)
-                                        <div class="text-base-content/60 text-xs">
+                                        <div class="text-xs text-base-content/60">
                                             {{ trim($item->finished_comment) }}
                                         </div>
                                     @endif
@@ -87,7 +87,7 @@
 
                                 @if ($canAdministrate)
                                     <a
-                                        class="link link-neutral text-base-content/60 text-xs"
+                                        class="link text-xs link-neutral text-base-content/60"
                                         href="{{ route("filament.admin.resources.media.edit", $item->id) }}"
                                     >
                                         Edit

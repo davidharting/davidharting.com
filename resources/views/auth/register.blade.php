@@ -12,7 +12,7 @@
         <div class="mt-4 flex items-center justify-end">
             <a class="link" href="{{ route("login") }}">Already registered?</a>
 
-            <input type="submit" class="btn btn-primary ml-4" value="Register" />
+            <input type="submit" class="btn ml-4 btn-primary" value="Register" />
         </div>
     </form>
 </x-layout.app>
