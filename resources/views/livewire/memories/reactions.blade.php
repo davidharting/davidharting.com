@@ -7,7 +7,7 @@
                         type="button"
                         wire:key="reaction-{{ $reaction->id }}"
                         wire:loading.attr="disabled"
-                        class="btn btn-circle btn-outline tap-target border-base-300 text-xl"
+                        class="btn tap-target btn-circle border-base-300 btn-outline text-xl"
                         aria-label="Remove your {{ $reaction->emoji }} reaction"
                         x-bind:class="justAdded === @js($reaction->emoji) && 'pop-in'"
                         x-on:click="remove(@js($reaction->emoji))"
@@ -17,7 +17,7 @@
                 @else
                     <span
                         wire:key="reaction-{{ $reaction->id }}"
-                        class="badge badge-xl badge-outline border-base-300 text-xl"
+                        class="badge badge-outline border-base-300 text-xl badge-xl"
                         role="img"
                         aria-label="{{ $reaction->user->displayName() }} reacted {{ $reaction->emoji }}"
                     >
@@ -31,7 +31,7 @@
                     type="button"
                     wire:key="add"
                     wire:loading.attr="disabled"
-                    class="btn btn-circle btn-outline tap-target border-base-300 text-xl"
+                    class="btn tap-target btn-circle border-base-300 btn-outline text-xl"
                     aria-label="Add a reaction"
                     x-bind:aria-expanded="open"
                     x-on:click="open = ! open"
@@ -60,14 +60,14 @@
                         type="button"
                         wire:key="pick-{{ $emoji }}"
                         wire:loading.attr="disabled"
-                        class="btn btn-ghost btn-square text-xl"
+                        class="btn btn-square btn-ghost text-xl"
                         aria-label="React {{ $emoji }}"
                         x-on:click="quickPick(@js($emoji))"
                     >
                         {{ $emoji }}
                     </button>
                 @endforeach
-                <button type="button" class="btn btn-ghost btn-sm tap-target font-sans" x-on:click="pick()">
+                <button type="button" class="btn tap-target btn-ghost font-sans btn-sm" x-on:click="pick()">
                     More…
                 </button>
                 <input
@@ -92,11 +92,11 @@
         <p x-show="hint" x-text="hint" class="mt-2 font-sans text-sm opacity-60" style="display: none"></p>
 
         @error('emoji')
-            <p class="text-error mt-2 font-sans text-sm">{{ $message }}</p>
+            <p class="mt-2 font-sans text-sm text-error">{{ $message }}</p>
         @enderror
     @endif
 
-    <div wire:ignore class="toast toast-center toast-bottom pointer-events-none z-40">
+    <div wire:ignore class="pointer-events-none toast toast-center toast-bottom z-40">
         <div
             role="status"
             x-show="notice"
@@ -106,11 +106,11 @@
             x-transition:leave="transition duration-150 ease-in"
             x-transition:leave-start="translate-y-0 opacity-100"
             x-transition:leave-end="translate-y-4 opacity-0"
-            class="alert bg-neutral text-neutral-content pointer-events-auto flex font-sans text-sm shadow-lg"
+            class="pointer-events-auto alert flex bg-neutral font-sans text-sm text-neutral-content shadow-lg"
             style="display: none"
         >
             <span x-text="notice"></span>
-            <button type="button" class="btn btn-sm btn-ghost" x-on:click="undo()">Undo</button>
+            <button type="button" class="btn btn-ghost btn-sm" x-on:click="undo()">Undo</button>
         </div>
     </div>
 </div>

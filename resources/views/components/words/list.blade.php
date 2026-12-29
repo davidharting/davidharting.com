@@ -16,7 +16,7 @@
                 $currentLetter = $word->dictionaryLetter();
             @endphp
 
-            <li class="border-base-300 bg-base-100 sticky top-0 z-10 border-b pt-4 pb-1">
+            <li class="sticky top-0 z-10 border-b border-base-300 bg-base-100 pt-4 pb-1">
                 <h2 class="text-3xl font-bold">{{ $currentLetter }}</h2>
             </li>
         @endif
@@ -26,8 +26,8 @@
                 $currentMatch = $word->matches_word;
             @endphp
 
-            <li class="border-base-300 bg-base-100 sticky top-0 z-10 border-b pt-4 pb-1">
-                <h2 class="text-base-content/70 text-sm font-semibold tracking-wide uppercase">
+            <li class="sticky top-0 z-10 border-b border-base-300 bg-base-100 pt-4 pb-1">
+                <h2 class="text-sm font-semibold tracking-wide text-base-content/70 uppercase">
                     {{ $currentMatch ? "Words" : "Found in definitions" }}
                 </h2>
             </li>
@@ -36,7 +36,7 @@
         <li class="list-row p-0">
             <a href="{{ route("words.show", $word) }}" class="block px-1 py-3">
                 <span class="block text-xl font-semibold wrap-anywhere">{{ $word->word }}</span>
-                <span class="text-base-content/70 line-clamp-2 block">{{ $word->short_definition }}</span>
+                <span class="line-clamp-2 block text-base-content/70">{{ $word->short_definition }}</span>
             </a>
         </li>
     @endforeach

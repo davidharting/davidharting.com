@@ -32,7 +32,7 @@
     </div>
 
     @if ($words->isEmpty())
-        <p class="text-base-content/70 py-8 text-center">
+        <p class="py-8 text-center text-base-content/70">
             @if ($words->total() > 0)
                 No words on this page.
                 <a href="{{ $firstPageUrl }}" class="link">Back to the first page</a>

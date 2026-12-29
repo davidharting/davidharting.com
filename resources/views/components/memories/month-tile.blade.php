@@ -28,7 +28,7 @@
                         href="{{ $monthUrl }}"
                         wire:navigate.hover
                         data-holds-press
-                        class="after:rounded-box focus-visible:after:outline-primary after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-2"
+                        class="after:absolute after:inset-0 after:rounded-box focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-primary"
                     >{{ $month->label() }}</a>
                 </h2>
                 <div class="flex gap-1">

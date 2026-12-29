@@ -1,7 +1,7 @@
 <div>
     <button
         type="button"
-        class="btn btn-circle btn-outline btn-sm tap-target border-base-300 text-base-content/40 font-sans"
+        class="btn tap-target btn-circle border-base-300 btn-outline font-sans text-base-content/40 btn-sm"
         aria-label="How it works"
         aria-haspopup="dialog"
         onclick="document.getElementById('how-it-works').showModal()"
@@ -21,7 +21,7 @@
                 <li>To write about a month from before you started, use the link at the bottom of the list.</li>
             </ul>
             <form method="dialog" class="mt-6">
-                <button class="btn btn-ghost btn-block">Close</button>
+                <button class="btn btn-block btn-ghost">Close</button>
             </form>
         </div>
         <form method="dialog" class="modal-backdrop">

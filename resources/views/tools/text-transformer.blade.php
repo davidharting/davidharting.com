@@ -18,7 +18,7 @@
             ></textarea>
             <button
                 type="button"
-                class="btn btn-ghost btn-sm justify-self-end"
+                class="btn justify-self-end btn-ghost btn-sm"
                 :disabled="input === ''"
                 x-on:click="clear()"
             >
@@ -29,13 +29,13 @@
         <p class="sr-only" aria-live="polite" x-text="status"></p>
 
         <template x-for="result in results" :key="result.key">
-            <section class="card card-sm shadow-sm">
+            <section class="card shadow-sm card-sm">
                 <div class="card-body">
                     <div class="flex items-center justify-between gap-4">
                         <h2 class="card-title" x-text="result.label"></h2>
                         <button
                             type="button"
-                            class="btn btn-primary min-w-28"
+                            class="btn min-w-28 btn-primary"
                             :disabled="! hasText"
                             x-on:click="copy(result, $el.closest('.card').querySelector('[data-result-text]'))"
                             x-text="buttonLabel(result)"
@@ -51,7 +51,7 @@
                         x-text="
                             `No ${result.label.toLowerCase()} form for ${result.unchanged.join(' ')}, so left as typed.`
                         "
-                        class="text-base-content/70 text-sm"
+                        class="text-sm text-base-content/70"
                     ></p>
                 </div>
             </section>

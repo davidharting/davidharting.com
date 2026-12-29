@@ -13,11 +13,11 @@
                     @if ($dueCount > 0)
                         <span class="badge badge-sm">{{ number_format($dueCount) }} due</span>
                     @else
-                        <span class="badge badge-sm badge-ghost">caught up</span>
+                        <span class="badge badge-ghost badge-sm">caught up</span>
                     @endif
                 </a>
             </div>
-            <p class="text-base-content/70 mt-2 text-sm">{{ $summary }}</p>
+            <p class="mt-2 text-sm text-base-content/70">{{ $summary }}</p>
         </header>
 
         <form method="GET" action="{{ route("words.search") }}" role="search" class="mb-4 flex gap-2">

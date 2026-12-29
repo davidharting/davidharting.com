@@ -2,14 +2,14 @@
     <div class="mx-auto max-w-4xl space-y-16 pb-16">
         <header class="text-center">
             <h1 class="mb-4 text-4xl font-bold">Kitchen Sink</h1>
-            <p class="text-base-content/70 text-lg">
+            <p class="text-lg text-base-content/70">
                 A showcase of components and typography for the hobbit-core theme
             </p>
         </header>
 
         {{-- Buttons Section --}}
         <section class="space-y-6">
-            <h2 class="border-base-300 border-b pb-2 text-2xl font-bold">Buttons</h2>
+            <h2 class="border-b border-base-300 pb-2 text-2xl font-bold">Buttons</h2>
 
             <div class="space-y-4">
                 <h3 class="text-lg font-semibold">Button Variants</h3>
@@ -28,9 +28,9 @@
                 <h3 class="text-lg font-semibold">Button States</h3>
                 <div class="flex flex-wrap gap-2">
                     <button class="btn btn-primary">Normal</button>
-                    <button class="btn btn-primary btn-active">Active</button>
+                    <button class="btn btn-active btn-primary">Active</button>
                     <button class="btn btn-primary" disabled>Disabled</button>
-                    <button class="btn btn-primary btn-outline">Outline</button>
+                    <button class="btn btn-outline btn-primary">Outline</button>
                 </div>
             </div>
 
@@ -57,7 +57,7 @@
 
         {{-- Cards Section --}}
         <section class="space-y-6">
-            <h2 class="border-base-300 border-b pb-2 text-2xl font-bold">Cards</h2>
+            <h2 class="border-b border-base-300 pb-2 text-2xl font-bold">Cards</h2>
 
             <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
                 <div class="card bg-base-100 shadow-xl">
@@ -111,7 +111,7 @@
 
         {{-- Form Section --}}
         <section class="space-y-6">
-            <h2 class="border-base-300 border-b pb-2 text-2xl font-bold">Complex Form</h2>
+            <h2 class="border-b border-base-300 pb-2 text-2xl font-bold">Complex Form</h2>
 
             <div class="card bg-base-100 shadow-xl">
                 <div class="card-body">
@@ -125,14 +125,14 @@
                                     <span class="label-text">First Name</span>
                                     <span class="label-text-alt text-error"> Required </span>
                                 </label>
-                                <input type="text" placeholder="Bilbo" class="input input-bordered w-full" />
+                                <input type="text" placeholder="Bilbo" class="input-bordered input w-full" />
                             </div>
 
                             <div class="form-control w-full">
                                 <label class="label">
                                     <span class="label-text">Last Name</span>
                                 </label>
-                                <input type="text" placeholder="Baggins" class="input input-bordered w-full" />
+                                <input type="text" placeholder="Baggins" class="input-bordered input w-full" />
                             </div>
                         </div>
 
@@ -140,7 +140,7 @@
                             <label class="label">
                                 <span class="label-text">Email Address</span>
                             </label>
-                            <input type="email" placeholder="bilbo@bagend.shire" class="input input-bordered w-full" />
+                            <input type="email" placeholder="bilbo@bagend.shire" class="input-bordered input w-full" />
                             <label class="label">
                                 <span class="label-text-alt text-base-content/60">
                                     We'll never share your email with anyone else.
@@ -153,7 +153,7 @@
                             <label class="label">
                                 <span class="label-text">Favorite Meal</span>
                             </label>
-                            <select class="select select-bordered w-full">
+                            <select class="select-bordered select w-full">
                                 <option disabled selected>Pick one</option>
                                 <option>First Breakfast</option>
                                 <option>Second Breakfast</option>
@@ -171,7 +171,7 @@
                                 <span class="label-text">Bio</span>
                             </label>
                             <textarea
-                                class="textarea textarea-bordered h-24 w-full"
+                                class="textarea-bordered textarea h-24 w-full"
                                 placeholder="Tell us about yourself..."
                             ></textarea>
                         </div>
@@ -252,7 +252,7 @@
                             <label class="label">
                                 <span class="label-text">Upload Avatar</span>
                             </label>
-                            <input type="file" class="file-input file-input-bordered w-full" />
+                            <input type="file" class="file-input-bordered file-input w-full" />
                         </div>
 
                         {{-- Input Variants --}}
@@ -262,22 +262,22 @@
                                 <input
                                     type="text"
                                     placeholder="Primary"
-                                    class="input input-bordered input-primary w-full"
+                                    class="input-bordered input w-full input-primary"
                                 />
                                 <input
                                     type="text"
                                     placeholder="Secondary"
-                                    class="input input-bordered input-secondary w-full"
+                                    class="input-bordered input w-full input-secondary"
                                 />
                                 <input
                                     type="text"
                                     placeholder="Success"
-                                    class="input input-bordered input-success w-full"
+                                    class="input-bordered input w-full input-success"
                                 />
                                 <input
                                     type="text"
                                     placeholder="Error"
-                                    class="input input-bordered input-error w-full"
+                                    class="input-bordered input w-full input-error"
                                 />
                             </div>
                         </div>
@@ -294,7 +294,7 @@
 
         {{-- Alerts Section --}}
         <section class="space-y-6">
-            <h2 class="border-base-300 border-b pb-2 text-2xl font-bold">Alerts</h2>
+            <h2 class="border-b border-base-300 pb-2 text-2xl font-bold">Alerts</h2>
 
             <div class="space-y-4">
                 <div role="alert" class="alert">
@@ -302,7 +302,7 @@
                         xmlns="http://www.w3.org/2000/svg"
                         fill="none"
                         viewBox="0 0 24 24"
-                        class="stroke-info h-6 w-6 shrink-0"
+                        class="h-6 w-6 shrink-0 stroke-info"
                     >
                         <path
                             stroke-linecap="round"
@@ -386,7 +386,7 @@
 
         {{-- Badges Section --}}
         <section class="space-y-6">
-            <h2 class="border-base-300 border-b pb-2 text-2xl font-bold">Badges</h2>
+            <h2 class="border-b border-base-300 pb-2 text-2xl font-bold">Badges</h2>
 
             <div class="flex flex-wrap gap-2">
                 <div class="badge">default</div>
@@ -399,16 +399,16 @@
 
             <div class="flex flex-wrap gap-2">
                 <div class="badge badge-outline">outline</div>
-                <div class="badge badge-primary badge-outline">primary</div>
-                <div class="badge badge-secondary badge-outline">secondary</div>
-                <div class="badge badge-accent badge-outline">accent</div>
+                <div class="badge badge-outline badge-primary">primary</div>
+                <div class="badge badge-outline badge-secondary">secondary</div>
+                <div class="badge badge-outline badge-accent">accent</div>
             </div>
 
             <div class="flex flex-wrap gap-2">
-                <div class="badge badge-info gap-2">info</div>
-                <div class="badge badge-success gap-2">success</div>
-                <div class="badge badge-warning gap-2">warning</div>
-                <div class="badge badge-error gap-2">error</div>
+                <div class="badge gap-2 badge-info">info</div>
+                <div class="badge gap-2 badge-success">success</div>
+                <div class="badge gap-2 badge-warning">warning</div>
+                <div class="badge gap-2 badge-error">error</div>
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
@@ -421,63 +421,63 @@
 
         {{-- Progress and Loading --}}
         <section class="space-y-6">
-            <h2 class="border-base-300 border-b pb-2 text-2xl font-bold">Progress & Loading</h2>
+            <h2 class="border-b border-base-300 pb-2 text-2xl font-bold">Progress & Loading</h2>
 
             <div class="space-y-4">
                 <h3 class="text-lg font-semibold">Progress Bars</h3>
                 <progress class="progress w-full" value="0" max="100"></progress>
-                <progress class="progress progress-primary w-full" value="25" max="100"></progress>
-                <progress class="progress progress-secondary w-full" value="50" max="100"></progress>
-                <progress class="progress progress-accent w-full" value="75" max="100"></progress>
-                <progress class="progress progress-success w-full" value="100" max="100"></progress>
+                <progress class="progress w-full progress-primary" value="25" max="100"></progress>
+                <progress class="progress w-full progress-secondary" value="50" max="100"></progress>
+                <progress class="progress w-full progress-accent" value="75" max="100"></progress>
+                <progress class="progress w-full progress-success" value="100" max="100"></progress>
             </div>
 
             <div class="space-y-4">
                 <h3 class="text-lg font-semibold">Loading Spinners</h3>
                 <div class="flex flex-wrap gap-4">
-                    <span class="loading loading-spinner loading-xs"></span>
-                    <span class="loading loading-spinner loading-sm"></span>
-                    <span class="loading loading-spinner loading-md"></span>
-                    <span class="loading loading-spinner loading-lg"></span>
+                    <span class="loading loading-xs loading-spinner"></span>
+                    <span class="loading loading-sm loading-spinner"></span>
+                    <span class="loading loading-md loading-spinner"></span>
+                    <span class="loading loading-lg loading-spinner"></span>
                 </div>
                 <div class="flex flex-wrap gap-4">
-                    <span class="loading loading-dots loading-xs"></span>
-                    <span class="loading loading-dots loading-sm"></span>
-                    <span class="loading loading-dots loading-md"></span>
-                    <span class="loading loading-dots loading-lg"></span>
+                    <span class="loading loading-xs loading-dots"></span>
+                    <span class="loading loading-sm loading-dots"></span>
+                    <span class="loading loading-md loading-dots"></span>
+                    <span class="loading loading-lg loading-dots"></span>
                 </div>
             </div>
         </section>
 
         {{-- Tabs --}}
         <section class="space-y-6">
-            <h2 class="border-base-300 border-b pb-2 text-2xl font-bold">Tabs</h2>
+            <h2 class="border-b border-base-300 pb-2 text-2xl font-bold">Tabs</h2>
 
-            <div role="tablist" class="tabs tabs-bordered">
+            <div role="tablist" class="tabs-bordered tabs">
                 <a role="tab" class="tab">Tab 1</a>
-                <a role="tab" class="tab tab-active">Tab 2</a>
+                <a role="tab" class="tab-active tab">Tab 2</a>
                 <a role="tab" class="tab">Tab 3</a>
             </div>
 
-            <div role="tablist" class="tabs tabs-lifted">
+            <div role="tablist" class="tabs-lifted tabs">
                 <a role="tab" class="tab">Tab 1</a>
-                <a role="tab" class="tab tab-active">Tab 2</a>
+                <a role="tab" class="tab-active tab">Tab 2</a>
                 <a role="tab" class="tab">Tab 3</a>
             </div>
 
-            <div role="tablist" class="tabs tabs-boxed">
+            <div role="tablist" class="tabs-boxed tabs">
                 <a role="tab" class="tab">Tab 1</a>
-                <a role="tab" class="tab tab-active">Tab 2</a>
+                <a role="tab" class="tab-active tab">Tab 2</a>
                 <a role="tab" class="tab">Tab 3</a>
             </div>
         </section>
 
         {{-- Collapse/Accordion --}}
         <section class="space-y-6">
-            <h2 class="border-base-300 border-b pb-2 text-2xl font-bold">Accordion</h2>
+            <h2 class="border-b border-base-300 pb-2 text-2xl font-bold">Accordion</h2>
 
             <div class="space-y-2">
-                <div class="collapse-arrow bg-base-200 collapse">
+                <div class="collapse-arrow collapse bg-base-200">
                     <input type="radio" name="accordion" checked />
                     <div class="collapse-title font-medium">What is second breakfast?</div>
                     <div class="collapse-content">
@@ -487,7 +487,7 @@
                         </p>
                     </div>
                 </div>
-                <div class="collapse-arrow bg-base-200 collapse">
+                <div class="collapse-arrow collapse bg-base-200">
                     <input type="radio" name="accordion" />
                     <div class="collapse-title font-medium">How many meals do hobbits eat?</div>
                     <div class="collapse-content">
@@ -497,7 +497,7 @@
                         </p>
                     </div>
                 </div>
-                <div class="collapse-arrow bg-base-200 collapse">
+                <div class="collapse-arrow collapse bg-base-200">
                     <input type="radio" name="accordion" />
                     <div class="collapse-title font-medium">Why do hobbits have round doors?</div>
                     <div class="collapse-content">
@@ -513,7 +513,7 @@
 
         {{-- Stats --}}
         <section class="space-y-6">
-            <h2 class="border-base-300 border-b pb-2 text-2xl font-bold">Stats</h2>
+            <h2 class="border-b border-base-300 pb-2 text-2xl font-bold">Stats</h2>
 
             <div class="stats w-full shadow">
                 <div class="stat">
@@ -583,7 +583,7 @@
 
         {{-- Table --}}
         <section class="space-y-6">
-            <h2 class="border-base-300 border-b pb-2 text-2xl font-bold">Table</h2>
+            <h2 class="border-b border-base-300 pb-2 text-2xl font-bold">Table</h2>
 
             <div class="overflow-x-auto">
                 <table class="table">
@@ -627,7 +627,7 @@
 
         {{-- Timeline --}}
         <section class="space-y-6">
-            <h2 class="border-base-300 border-b pb-2 text-2xl font-bold">Timeline</h2>
+            <h2 class="border-b border-base-300 pb-2 text-2xl font-bold">Timeline</h2>
 
             <ul class="timeline timeline-vertical">
                 <li>
@@ -637,7 +637,7 @@
                             xmlns="http://www.w3.org/2000/svg"
                             viewBox="0 0 20 20"
                             fill="currentColor"
-                            class="text-primary h-5 w-5"
+                            class="h-5 w-5 text-primary"
                         >
                             <path
                                 fill-rule="evenodd"
@@ -655,7 +655,7 @@
                             xmlns="http://www.w3.org/2000/svg"
                             viewBox="0 0 20 20"
                             fill="currentColor"
-                            class="text-primary h-5 w-5"
+                            class="h-5 w-5 text-primary"
                         >
                             <path
                                 fill-rule="evenodd"
@@ -699,7 +699,7 @@
 
         {{-- Tooltip --}}
         <section class="space-y-6">
-            <h2 class="border-base-300 border-b pb-2 text-2xl font-bold">Tooltips</h2>
+            <h2 class="border-b border-base-300 pb-2 text-2xl font-bold">Tooltips</h2>
 
             <div class="flex flex-wrap gap-4">
                 <div class="tooltip" data-tip="Default tooltip">
@@ -719,7 +719,7 @@
 
         {{-- Typography Section --}}
         <section class="space-y-6">
-            <h2 class="border-base-300 border-b pb-2 text-2xl font-bold">Typography (Tailwind Prose)</h2>
+            <h2 class="border-b border-base-300 pb-2 text-2xl font-bold">Typography (Tailwind Prose)</h2>
 
             <article class="prose prose-lg max-w-none">
                 <h1>Concerning Hobbits</h1>
@@ -836,38 +836,38 @@ function offerMeal(guest) {
 
         {{-- Divider --}}
         <section class="space-y-6">
-            <h2 class="border-base-300 border-b pb-2 text-2xl font-bold">Dividers</h2>
+            <h2 class="border-b border-base-300 pb-2 text-2xl font-bold">Dividers</h2>
 
             <div class="flex w-full flex-col">
-                <div class="card bg-base-300 rounded-box grid h-20 place-items-center">Content Above</div>
+                <div class="card grid h-20 place-items-center rounded-box bg-base-300">Content Above</div>
                 <div class="divider">OR</div>
-                <div class="card bg-base-300 rounded-box grid h-20 place-items-center">Content Below</div>
+                <div class="card grid h-20 place-items-center rounded-box bg-base-300">Content Below</div>
             </div>
 
             <div class="flex w-full">
-                <div class="card bg-base-300 rounded-box grid h-20 flex-grow place-items-center">Left</div>
+                <div class="card grid h-20 flex-grow place-items-center rounded-box bg-base-300">Left</div>
                 <div class="divider divider-horizontal">AND</div>
-                <div class="card bg-base-300 rounded-box grid h-20 flex-grow place-items-center">Right</div>
+                <div class="card grid h-20 flex-grow place-items-center rounded-box bg-base-300">Right</div>
             </div>
         </section>
 
         {{-- Theme Toggle Demo --}}
         <section class="space-y-6">
-            <h2 class="border-base-300 border-b pb-2 text-2xl font-bold">Color Palette</h2>
+            <h2 class="border-b border-base-300 pb-2 text-2xl font-bold">Color Palette</h2>
 
             <div class="grid grid-cols-2 gap-4 md:grid-cols-4">
-                <div class="bg-primary text-primary-content rounded-box p-4 text-center">Primary</div>
-                <div class="bg-secondary text-secondary-content rounded-box p-4 text-center">Secondary</div>
-                <div class="bg-accent text-accent-content rounded-box p-4 text-center">Accent</div>
-                <div class="bg-neutral text-neutral-content rounded-box p-4 text-center">Neutral</div>
-                <div class="bg-base-100 text-base-content rounded-box border p-4 text-center">Base 100</div>
-                <div class="bg-base-200 text-base-content rounded-box p-4 text-center">Base 200</div>
-                <div class="bg-base-300 text-base-content rounded-box p-4 text-center">Base 300</div>
-                <div class="bg-base-content text-base-100 rounded-box p-4 text-center">Base Content</div>
-                <div class="bg-info text-info-content rounded-box p-4 text-center">Info</div>
-                <div class="bg-success text-success-content rounded-box p-4 text-center">Success</div>
-                <div class="bg-warning text-warning-content rounded-box p-4 text-center">Warning</div>
-                <div class="bg-error text-error-content rounded-box p-4 text-center">Error</div>
+                <div class="rounded-box bg-primary p-4 text-center text-primary-content">Primary</div>
+                <div class="rounded-box bg-secondary p-4 text-center text-secondary-content">Secondary</div>
+                <div class="rounded-box bg-accent p-4 text-center text-accent-content">Accent</div>
+                <div class="rounded-box bg-neutral p-4 text-center text-neutral-content">Neutral</div>
+                <div class="rounded-box border bg-base-100 p-4 text-center text-base-content">Base 100</div>
+                <div class="rounded-box bg-base-200 p-4 text-center text-base-content">Base 200</div>
+                <div class="rounded-box bg-base-300 p-4 text-center text-base-content">Base 300</div>
+                <div class="rounded-box bg-base-content p-4 text-center text-base-100">Base Content</div>
+                <div class="rounded-box bg-info p-4 text-center text-info-content">Info</div>
+                <div class="rounded-box bg-success p-4 text-center text-success-content">Success</div>
+                <div class="rounded-box bg-warning p-4 text-center text-warning-content">Warning</div>
+                <div class="rounded-box bg-error p-4 text-center text-error-content">Error</div>
             </div>
         </section>
     </div>

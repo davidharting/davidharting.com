@@ -77,7 +77,7 @@
     "
     class="page-rise flex min-h-dvh flex-col"
 >
-    <header class="border-base-300 border-b px-4 py-3 font-sans text-sm">
+    <header class="border-b border-base-300 px-4 py-3 font-sans text-sm">
         <a
             class="link link-hover"
             href="{{ route("memories.show", ["month" => $month->toYearMonth(), "who" => "yours"]) }}"
@@ -100,7 +100,7 @@
                 x-show="justSaved"
                 x-on:input.window="hideSaved()"
                 x-bind:class="savedFading && 'opacity-0'"
-                class="badge badge-success gap-1 transition-opacity duration-500 [grid-area:1/1]"
+                class="badge gap-1 transition-opacity duration-500 badge-success [grid-area:1/1]"
                 style="display: none"
             >
                 <svg
@@ -124,23 +124,23 @@
     <div
         wire:offline.class.remove="hidden"
         role="alert"
-        class="alert alert-error alert-soft mx-4 mt-3 hidden font-sans text-sm"
+        class="mx-4 mt-3 alert hidden alert-soft font-sans text-sm alert-error"
     >
         You seem to be offline. Keep this page open and it will save when you're back.
     </div>
 
     @if ($changedElsewhere)
-        <div role="alert" class="bg-warning/20 rounded-box mx-4 mt-3 space-y-3 p-3 font-sans text-sm">
+        <div role="alert" class="mx-4 mt-3 space-y-3 rounded-box bg-warning/20 p-3 font-sans text-sm">
             <p>This changed on another device since you opened it. Which version do you want?</p>
             <div class="flex gap-2">
                 <button type="button" class="btn btn-sm" wire:click="useTheirs">Use that one</button>
-                <button type="button" class="btn btn-sm btn-ghost" wire:click="keepMine">Keep this one</button>
+                <button type="button" class="btn btn-ghost btn-sm" wire:click="keepMine">Keep this one</button>
             </div>
         </div>
     @endif
 
     @error('body')
-        <div role="alert" class="alert alert-error alert-soft mx-4 mt-3 font-sans text-sm">{{ $message }}</div>
+        <div role="alert" class="mx-4 mt-3 alert alert-soft font-sans text-sm alert-error">{{ $message }}</div>
     @enderror
 
     <div class="space-y-1 px-4 pt-4 font-sans text-sm opacity-60">
@@ -177,7 +177,7 @@
             <span class="relative">
                 <span
                     x-show="leaving"
-                    class="loading loading-spinner loading-sm absolute top-1/2 right-full mr-2 -translate-y-1/2"
+                    class="loading absolute top-1/2 right-full mr-2 loading-sm -translate-y-1/2 loading-spinner"
                     style="display: none"
                 ></span>
                 Done
@@ -186,7 +186,7 @@
         @unless ($this->isShared())
             <button
                 type="button"
-                class="btn btn-primary grow"
+                class="btn grow btn-primary"
                 x-bind:disabled="
                     ($wire.body.trim() === '' && $wire.photoCount === 0) || $store.memoryUploads.pending > 0
                 "
@@ -217,13 +217,13 @@
                 <div class="mt-6 flex flex-col gap-2">
                     <button
                         type="button"
-                        class="btn btn-primary btn-block"
+                        class="btn btn-block btn-primary"
                         wire:loading.attr="disabled"
                         x-on:click="$wire.share().then(() => (confirming = false))"
                     >
                         Share
                     </button>
-                    <button type="button" class="btn btn-ghost btn-block" x-on:click="confirming = false">
+                    <button type="button" class="btn btn-block btn-ghost" x-on:click="confirming = false">
                         Not yet
                     </button>
                 </div>
@@ -233,12 +233,12 @@
     @endunless
 
     @if ($justShared)
-        <div class="bg-base-100 fixed inset-0 z-40 flex flex-col items-center justify-center px-8 text-center">
+        <div class="fixed inset-0 z-40 flex flex-col items-center justify-center bg-base-100 px-8 text-center">
             @if ($monthForViewer->month->hasRevealed())
                 @if ($monthForViewer->viewerShareRevealed())
                     <div class="flex" aria-hidden="true">
-                        <span class="slide-in-from-left bg-primary text-primary-content inline-flex size-14 items-center justify-center rounded-full font-sans text-xl">{{ mb_substr($otherName, 0, 1) }}</span>
-                        <span class="slide-in-from-right bg-primary text-primary-content ring-base-100 -ml-3 inline-flex size-14 items-center justify-center rounded-full font-sans text-xl ring-4">{{ mb_substr($monthForViewer->viewer->displayName(), 0, 1) }}</span>
+                        <span class="slide-in-from-left inline-flex size-14 items-center justify-center rounded-full bg-primary font-sans text-xl text-primary-content">{{ mb_substr($otherName, 0, 1) }}</span>
+                        <span class="slide-in-from-right -ml-3 inline-flex size-14 items-center justify-center rounded-full bg-primary font-sans text-xl text-primary-content ring-4 ring-base-100">{{ mb_substr($monthForViewer->viewer->displayName(), 0, 1) }}</span>
                     </div>
                 @else
                     <x-memories.shared-check />

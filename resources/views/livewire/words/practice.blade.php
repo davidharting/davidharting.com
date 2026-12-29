@@ -7,7 +7,7 @@
 <div
     x-data="wordPractice(@js($firstRound))"
     x-on:keydown.window="handleKey($event)"
-    class="bg-base-200 flex h-dvh flex-col p-4 font-sans"
+    class="flex h-dvh flex-col bg-base-200 p-4 font-sans"
 >
     <header class="flex items-center justify-between">
         <a href="{{ route("words.index") }}" class="btn btn-ghost btn-sm">✕ Done</a>
@@ -20,14 +20,14 @@
     <p class="sr-only" aria-live="polite" x-text="announcement()"></p>
 
     <template x-if="notice">
-        <div class="toast toast-top toast-center z-10">
+        <div class="toast toast-center toast-top z-10">
             <div class="alert alert-warning" role="alert" x-text="notice"></div>
         </div>
     </template>
 
     <template x-if="done() && waiting">
         <div class="flex flex-1 items-center justify-center">
-            <span class="loading loading-dots loading-lg" aria-label="Saving your grades"></span>
+            <span class="loading loading-lg loading-dots" aria-label="Saving your grades"></span>
         </div>
     </template>
 
@@ -78,10 +78,10 @@
             <div class="relative flex-1">
                 {{-- The next cards peek out from behind the top one. --}}
                 <template x-if="cards[index + 2]">
-                    <div class="card bg-base-100 absolute inset-x-6 top-6 bottom-0 shadow-sm"></div>
+                    <div class="card absolute inset-x-6 top-6 bottom-0 bg-base-100 shadow-sm"></div>
                 </template>
                 <template x-if="cards[index + 1]">
-                    <div class="card bg-base-100 absolute inset-x-3 top-3 bottom-3 shadow"></div>
+                    <div class="card absolute inset-x-3 top-3 bottom-3 bg-base-100 shadow"></div>
                 </template>
 
                 {{--
@@ -92,7 +92,7 @@
                 --}}
                 <template x-for="card in [current()]" x-bind:key="card.id">
                     <div
-                        class="card bg-base-100 absolute inset-x-0 top-0 bottom-6 touch-pan-y overflow-hidden shadow-lg select-none"
+                        class="card absolute inset-x-0 top-0 bottom-6 touch-pan-y overflow-hidden bg-base-100 shadow-lg select-none"
                         x-bind:style="cardStyle()"
                         x-on:pointerdown="startDrag($event)"
                         x-on:pointermove.window="drag($event)"
@@ -102,7 +102,7 @@
                     >
                         <div class="card-body min-h-0 items-center overflow-y-auto text-center">
                             <h1 class="font-serif text-5xl break-words" x-text="card.word"></h1>
-                            <p class="text-base-content/50 mt-6 text-sm" x-show="! revealed">
+                            <p class="mt-6 text-sm text-base-content/50" x-show="! revealed">
                                 Say the definition, then tap
                             </p>
                             <p
@@ -132,13 +132,13 @@
             {{-- Always the same height, so the card never changes size. --}}
             <div class="flex h-20 items-center justify-center gap-8">
                 <template x-if="! revealed">
-                    <button type="button" class="btn btn-lg btn-neutral" x-on:click="reveal()">Show definition</button>
+                    <button type="button" class="btn btn-neutral btn-lg" x-on:click="reveal()">Show definition</button>
                 </template>
                 <template x-if="revealed">
                     <div class="flex gap-8">
                         <button
                             type="button"
-                            class="btn btn-circle btn-lg btn-error btn-outline"
+                            class="btn btn-circle btn-outline btn-error btn-lg"
                             x-on:click="grade(false)"
                             aria-label="Missed it"
                         >

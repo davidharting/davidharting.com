@@ -25,13 +25,13 @@
     <div class="my-8 flex justify-center">
         <div>
             @if (! $notes->onFirstPage())
-                <button class="join-item btn">
+                <button class="btn join-item">
                     <a href="{{ $notes->previousPageUrl() }}">Newer</a>
                 </button>
             @endif
 
             @if ($notes->hasMorePages())
-                <button class="join-item btn">
+                <button class="btn join-item">
                     <a href="{{ $notes->nextPageUrl() }}">Older</a>
                 </button>
             @endif
