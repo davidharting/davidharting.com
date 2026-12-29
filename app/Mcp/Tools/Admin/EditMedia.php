@@ -36,7 +36,8 @@ use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 #[Description(<<<'TEXT'
     Correct a media item already in David Harting's library: a misspelt title,
     the wrong release year or media type, a creator that is wrong or was never
-    recorded, or David's private remark on it. Find its media_id with
+    recorded, or David's private remark on it. Also puts an item on or off his
+    shortlist of backlog items to start next. Find its media_id with
     query-media first.
 
     Use this to fix an item, not to turn it into a different work: its events
@@ -93,6 +94,7 @@ class EditMedia extends Tool
             'year' => ['sometimes', 'nullable', 'integer'],
             'replace_remark' => ['sometimes', 'prohibits:append_to_remark', 'string'],
             'append_to_remark' => ['sometimes', 'string', 'filled'],
+            'shortlisted' => ['sometimes', 'boolean'],
         ], [
             'append_to_remark.filled' => 'The append to remark field must not be empty. To clear the remark, pass replace_remark as an empty string.',
         ]);
@@ -159,6 +161,7 @@ class EditMedia extends Tool
             'creator' => $media->creator?->name,
             'year' => $media->year,
             'remark' => $media->note,
+            'shortlisted_at' => $media->shortlisted_at?->toIso8601String(),
             'creator_created' => $creatorIsNew,
             'changed_fields' => $changedFields,
         ]);
@@ -168,7 +171,7 @@ class EditMedia extends Tool
      * Apply the supplied fields to the unsaved model. A creator that does not
      * exist yet has no id to apply; it is saved and attached with the write.
      *
-     * @param  array{title?: string, media_type?: string, year?: ?int, replace_remark?: string, append_to_remark?: string}  $validated
+     * @param  array{title?: string, media_type?: string, year?: ?int, replace_remark?: string, append_to_remark?: string, shortlisted?: bool}  $validated
      */
     private function applyFields(Media $media, array $validated, ?Creator $creator): void
     {
@@ -190,6 +193,10 @@ class EditMedia extends Tool
 
         if (array_key_exists('replace_remark', $validated)) {
             $media->note = $validated['replace_remark'] === '' ? null : $validated['replace_remark'];
+        }
+
+        if (array_key_exists('shortlisted', $validated)) {
+            $media->markShortlisted($validated['shortlisted']);
         }
 
         if (array_key_exists('append_to_remark', $validated)) {
@@ -286,6 +293,7 @@ class EditMedia extends Tool
             'creator_id' => 'creator',
             'year' => 'year',
             'note' => 'remark',
+            'shortlisted_at' => 'shortlisted',
         ];
 
         $dirty = $media->getDirty();
@@ -324,6 +332,8 @@ class EditMedia extends Tool
                 ->description('Replaces David\'s private remark entirely. Pass an empty string to clear it. Cannot be combined with append_to_remark. Omit to keep the current remark.'),
             'append_to_remark' => $schema->string()
                 ->description('Text to add to David\'s private remark, on a new line after what is there. Must not be empty. Cannot be combined with replace_remark.'),
+            'shortlisted' => $schema->boolean()
+                ->description('true puts the item on David\'s shortlist of backlog items to start next, false takes it off. An item already on it keeps the date it was added. Starting, finishing or abandoning an item takes it off on its own. Omit to leave it as it is.'),
         ];
     }
 
@@ -341,9 +351,10 @@ class EditMedia extends Tool
             'creator' => $schema->string()->nullable()->description('The creator\'s name as now stored. Null only for an older item recorded with no creator that this edit did not give one.'),
             'year' => $schema->integer()->nullable()->description('The release year as now stored.'),
             'remark' => $schema->string()->nullable()->description('David\'s whole private remark as it now reads. Not on the public website.'),
+            'shortlisted_at' => $schema->string()->nullable()->description('When the item was put on the shortlist (ISO 8601). Null when it is not on it.'),
             'creator_created' => $schema->boolean()->description('True when this call added the creator to the library.'),
             'changed_fields' => $schema->array()
-                ->items($schema->string()->enum(['title', 'media_type', 'creator', 'year', 'remark']))
+                ->items($schema->string()->enum(['title', 'media_type', 'creator', 'year', 'remark', 'shortlisted']))
                 ->description('The fields whose stored value this call changed. Empty when every supplied value matched what was already stored.'),
         ];
     }

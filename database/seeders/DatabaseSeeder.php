@@ -58,6 +58,10 @@ class DatabaseSeeder extends Seeder
             ->has(MediaEvent::factory()->state(['comment' => 'It was great!'])->finished()->at(Carbon::now()), 'events')
             ->create(['title' => 'What a Time to Be Alive', 'note' => "Recommended by Kirk Hamilton.\nA fun, quick read."]);
 
+        Media::factory()->book()->shortlisted()->create(['title' => 'The Left Hand of Darkness', 'shortlisted_at' => Carbon::now()->subDays(3)]);
+        Media::factory()->movie()->shortlisted()->create(['title' => 'Perfect Days']);
+        Media::factory()->game()->shortlisted()->create(['title' => 'Outer Wilds', 'shortlisted_at' => Carbon::now()->subWeek()]);
+
         $this->call(MemorySeeder::class);
 
         Note::factory(20)->create();

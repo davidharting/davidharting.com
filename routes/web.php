@@ -4,7 +4,8 @@ use App\Http\Controllers\DebugController;
 use App\Http\Controllers\EarlierMonthController;
 use App\Http\Controllers\FileShareController;
 use App\Http\Controllers\MediaController;
-use App\Http\Controllers\MediaIndexController;
+use App\Http\Controllers\MediaListController;
+use App\Http\Controllers\MediaShortlistController;
 use App\Http\Controllers\MemoriesController;
 use App\Http\Controllers\MemoryEditorController;
 use App\Http\Controllers\MemoryPhotoController;
@@ -52,14 +53,30 @@ Route::get('/pages', [PageController::class, 'index'])->name('pages.index')->mid
 );
 Route::get('/pages/{page}', [PageController::class, 'show'])->name('pages.show')->can('view', 'page')->middleware(ProvideMarkdownResponse::class);
 
-Route::get('/media', MediaIndexController::class)->name('media.index')->middleware(ProvideMarkdownResponse::class)->withHead(
-    title: "David's Media Log",
-    description: 'I track what I read, watch, and play here!',
-);
+Route::middleware(ProvideMarkdownResponse::class)->controller(MediaListController::class)->group(function () {
+    Route::get('/media', 'finished')->name('media.index')->withHead(
+        title: "David's Media Log",
+        description: 'I track what I read, watch, and play here!',
+    );
+    Route::get('/media/in-progress', 'inProgress')->name('media.in-progress')->withHead(
+        title: 'In progress · Media Log',
+        description: 'What David is reading, watching, and playing right now',
+    );
+    Route::get('/media/backlog', 'backlog')->name('media.backlog')->withHead(
+        title: 'Backlog · Media Log',
+        description: 'What David wants to read, watch, and play',
+    );
+    Route::get('/media/abandoned', 'abandoned')->name('media.abandoned')->withHead(
+        title: 'Abandoned · Media Log',
+        description: 'What David started and set aside',
+    );
+});
 Route::get('/media/log', function () {
     return redirect()->route('media.index', request()->query());
 });
 Route::get('/media/{media}', [MediaController::class, 'show'])->name('media.show')->can('view', 'media')->whereNumber('media');
+Route::post('/media/{media}/shortlist', [MediaShortlistController::class, 'store'])->name('media.shortlist.store')->middleware('auth')->can('update', 'media')->whereNumber('media');
+Route::delete('/media/{media}/shortlist', [MediaShortlistController::class, 'destroy'])->name('media.shortlist.destroy')->middleware('auth')->can('update', 'media')->whereNumber('media');
 
 Route::view('/tools/text', 'tools.text-transformer')->name('tools.text')->withHead(
     title: 'Text transformer',

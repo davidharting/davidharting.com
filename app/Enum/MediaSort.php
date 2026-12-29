@@ -23,6 +23,9 @@ enum MediaSort: string
      */
     case RecentlyAdded = 'recently_added';
 
+    /** Most recently shortlisted first; items not on the shortlist last. */
+    case RecentlyShortlisted = 'recently_shortlisted';
+
     /** Alphabetical by title. */
     case Title = 'title';
 

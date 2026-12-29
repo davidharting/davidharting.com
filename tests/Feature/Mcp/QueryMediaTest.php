@@ -100,6 +100,28 @@ describe('filters', function () {
         });
     });
 
+    test('by shortlist', function () {
+        /** @var TestCase $this */
+        Media::factory()->book()->shortlisted()->create(['title' => 'Shortlisted Book']);
+        Media::factory()->book()->create(['title' => 'Other Book']);
+
+        PublicServer::tool(QueryMedia::class, ['shortlisted' => true])
+            ->assertStructuredContent(function ($json) {
+                $json->where('total', 1)
+                    ->where('results.0.title', 'Shortlisted Book')
+                    ->whereType('results.0.shortlisted_at', 'string')
+                    ->etc();
+            });
+
+        PublicServer::tool(QueryMedia::class, ['shortlisted' => false])
+            ->assertStructuredContent(function ($json) {
+                $json->where('total', 1)
+                    ->where('results.0.title', 'Other Book')
+                    ->where('results.0.shortlisted_at', null)
+                    ->etc();
+            });
+    });
+
     test('release year is distinct from finished year', function () {
         /** @var TestCase $this */
         Media::factory()->book()
@@ -214,6 +236,20 @@ describe('sorting', function () {
         $response->assertStructuredContent(function ($json) {
             $json->where('results.0.title', 'Finished Recently')
                 ->where('results.1.title', 'Finished Earlier')
+                ->etc();
+        });
+    });
+
+    test('defaults to most recently shortlisted when filtering the shortlist', function () {
+        /** @var TestCase $this */
+        Media::factory()->book()->create(['title' => 'Shortlisted Recently', 'shortlisted_at' => Carbon::create(2026, 6, 1)]);
+        Media::factory()->book()->create(['title' => 'Shortlisted Earlier', 'shortlisted_at' => Carbon::create(2026, 1, 1)]);
+
+        $response = PublicServer::tool(QueryMedia::class, ['shortlisted' => true]);
+
+        $response->assertStructuredContent(function ($json) {
+            $json->where('results.0.title', 'Shortlisted Recently')
+                ->where('results.1.title', 'Shortlisted Earlier')
                 ->etc();
         });
     });
