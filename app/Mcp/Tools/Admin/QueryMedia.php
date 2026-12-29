@@ -81,7 +81,7 @@ class QueryMedia extends Tool
      */
     public function handle(Request $request): Response|ResponseFactory
     {
-        // MediaPolicy::seeNote is the same gate media/index.blade.php puts on
+        // MediaPolicy::seeNote is the same gate components/media/item-list.blade.php puts on
         // the remark and event comments, so this tool and the website agree on
         // who may read them. All other fields are public on the site.
         if ($request->user()?->cannot('seeNote', Media::class) ?? true) {

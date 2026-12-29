@@ -60,16 +60,16 @@ Consequences for v1:
 
 The MCP server must expose exactly what the website exposes to a logged-out visitor — no more.
 
-| Data                                                                 | Public?             | Source of truth                                              |
-| -------------------------------------------------------------------- | ------------------- | ------------------------------------------------------------ |
-| Notes with `visible = true` (slug, title, lead, markdown, published) | Yes                 | `NotePolicy::view`, `NotesIndexController`                   |
-| Notes with `visible = false`                                         | No (site 404s)      | `NotePolicy::view`                                           |
-| Media title, year, media type, creator                               | Yes                 | `/media` index                                               |
-| Media tracking status + started/finished/abandoned dates             | Yes                 | `/media` index (finished / backlog / in-progress lists)      |
-| `media.note`                                                         | **No** (admin only) | `MediaPolicy::seeNote` gate in `media/index.blade.php`       |
-| Media event `comment` (incl. `finished_comment`)                     | **No** (admin only) | Rendered inside the same `$canSeeNote` guard in the template |
-| `media_tracking_summary.note` / `.full_text` / `.history`            | **No** (admin only) | Derived from the two rows above                              |
-| Media detail page `/media/{id}`                                      | No (admin only)     | `MediaPolicy::view`                                          |
+| Data                                                                 | Public?             | Source of truth                                                       |
+| -------------------------------------------------------------------- | ------------------- | --------------------------------------------------------------------- |
+| Notes with `visible = true` (slug, title, lead, markdown, published) | Yes                 | `NotePolicy::view`, `NotesIndexController`                            |
+| Notes with `visible = false`                                         | No (site 404s)      | `NotePolicy::view`                                                    |
+| Media title, year, media type, creator                               | Yes                 | `/media` list pages                                                   |
+| Media tracking status + started/finished/abandoned dates             | Yes                 | `/media` list pages (finished / in progress / backlog / abandoned)    |
+| `media.note`                                                         | **No** (admin only) | `MediaPolicy::seeNote` gate in `components/media/item-list.blade.php` |
+| Media event `comment` (incl. `finished_comment`)                     | **No** (admin only) | Rendered inside the same `$canSeeNote` guard in the template          |
+| `media_tracking_summary.note` / `.full_text` / `.history`            | **No** (admin only) | Derived from the two rows above                                       |
+| Media detail page `/media/{id}`                                      | No (admin only)     | `MediaPolicy::view`                                                   |
 
 The two admin-only text fields are the main trap: `LogbookQuery` _selects_ `media.note` and `finished_comment`, but the Blade template hides them from guests. MCP tools must never include these columns.
 
