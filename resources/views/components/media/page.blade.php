@@ -1,4 +1,4 @@
-@props(['items', 'canViewMedia', 'canSeeNote', 'canAdministrate', 'filters' => null])
+@props(['items', 'canViewMedia', 'canSeeNote', 'canAdministrate', 'filters' => null, 'empty' => 'No items', 'shortlistable' => false])
 
 @php
     $type = request()->query('type');
@@ -29,5 +29,7 @@
         :can-view-media="$canViewMedia"
         :can-see-note="$canSeeNote"
         :can-administrate="$canAdministrate"
+        :empty="$empty"
+        :shortlistable="$shortlistable"
     />
 </x-layout.app>

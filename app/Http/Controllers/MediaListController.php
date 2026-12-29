@@ -37,7 +37,7 @@ class MediaListController extends Controller
     private const PAGE_FILTERS = [
         'media.index' => ['year', 'type'],
         'media.in-progress' => ['type'],
-        'media.backlog' => ['type'],
+        'media.backlog' => ['type', 'shortlisted'],
         'media.abandoned' => ['type'],
     ];
 
@@ -79,7 +79,7 @@ class MediaListController extends Controller
     }
 
     /**
-     * Show what David has logged but not started, most recently added first.
+     * Show what David has logged but not started, most recently added first, or only his shortlist, most recently shortlisted first.
      */
     public function backlog(Request $request): View|RedirectResponse
     {
@@ -88,8 +88,12 @@ class MediaListController extends Controller
         }
 
         $type = $this->type($request);
+        $shortlistedOnly = $request->boolean('shortlisted');
 
-        return $this->page('media.backlog', (new BacklogQuery(type: $type))->execute(), ['type' => $type]);
+        return $this->page('media.backlog', (new BacklogQuery(type: $type, shortlistedOnly: $shortlistedOnly))->execute(), [
+            'type' => $type,
+            'shortlistedOnly' => $shortlistedOnly,
+        ]);
     }
 
     /**

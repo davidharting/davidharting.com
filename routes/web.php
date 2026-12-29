@@ -5,6 +5,7 @@ use App\Http\Controllers\EarlierMonthController;
 use App\Http\Controllers\FileShareController;
 use App\Http\Controllers\MediaController;
 use App\Http\Controllers\MediaListController;
+use App\Http\Controllers\MediaShortlistController;
 use App\Http\Controllers\MemoriesController;
 use App\Http\Controllers\MemoryEditorController;
 use App\Http\Controllers\MemoryPhotoController;
@@ -74,6 +75,8 @@ Route::get('/media/log', function () {
     return redirect()->route('media.index', request()->query());
 });
 Route::get('/media/{media}', [MediaController::class, 'show'])->name('media.show')->can('view', 'media')->whereNumber('media');
+Route::post('/media/{media}/shortlist', [MediaShortlistController::class, 'store'])->name('media.shortlist.store')->middleware('auth')->can('update', 'media')->whereNumber('media');
+Route::delete('/media/{media}/shortlist', [MediaShortlistController::class, 'destroy'])->name('media.shortlist.destroy')->middleware('auth')->can('update', 'media')->whereNumber('media');
 
 Route::view('/tools/text', 'tools.text-transformer')->name('tools.text')->withHead(
     title: 'Text transformer',

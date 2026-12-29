@@ -1,6 +1,6 @@
 @use("App\Enum\MediaTypeName")
 
-@props(['items', 'canViewMedia', 'canSeeNote', 'canAdministrate'])
+@props(['items', 'canViewMedia', 'canSeeNote', 'canAdministrate', 'empty' => 'No items', 'shortlistable' => false])
 
 @php
     $iconMap = [
@@ -14,7 +14,7 @@
 
 <div class="my-6">
     @if ($items->isEmpty())
-        No items
+        {{ $empty }}
     @else
         <ul class="space-y-4">
             @foreach ($items as $item)
@@ -42,12 +42,17 @@
                     @endif
 
                     @if ($canAdministrate)
-                        <a
-                            class="link link-neutral text-base-content/60 text-xs"
-                            href="{{ route("filament.admin.resources.media.edit", $item->id) }}"
-                        >
-                            Edit
-                        </a>
+                        <div class="flex items-center gap-2">
+                            <a
+                                class="link link-neutral text-base-content/60 text-xs"
+                                href="{{ route("filament.admin.resources.media.edit", $item->id) }}"
+                            >
+                                Edit
+                            </a>
+                            @if ($shortlistable)
+                                <x-media.shortlist-button :item="$item" />
+                            @endif
+                        </div>
                     @endif
                 </li>
             @endforeach
